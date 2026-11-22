@@ -85,7 +85,7 @@ struct VolumesListView: View {
         // reading `showsCovers` itself would walk every volume again.
         let showsCovers = showsCovers
 
-        DetailCard(padding: 0) {
+        Group {
             VStack(spacing: 0) {
                 toolbar
                     .padding(.horizontal, 14)
@@ -110,6 +110,11 @@ struct VolumesListView: View {
                         // can size rows without resolving every volume's parts up front.
                         ForEach(Array(displayedVolumes.enumerated()), id: \.element.persistentModelID) { index, volume in
                             VStack(spacing: 0) {
+                                if index > 0 {
+                                    Divider()
+                                        .overlay(Color.white.opacity(0.05))
+                                        .padding(.leading, 14)
+                                }
                                 VolumeRow(
                                     volume: volume,
                                     isAlternate: index.isMultiple(of: 2),
@@ -145,6 +150,7 @@ struct VolumesListView: View {
                 }
             }
         }
+        .mtCard(padding: 0)
         .confirmationDialog(
             "Zastosować także do poprzednich tomów?",
             isPresented: Binding(
@@ -340,59 +346,90 @@ private struct VolumeRow: View {
         return "\(volume.readPartCount)/\(volume.parts.count)"
     }
 
+    /// One line under the volume number saying where it stands.
+    private var statusLine: Text {
+        if volume.isOnItsWay {
+            return Text("W drodze").foregroundStyle(Color.orange)
+        }
+        guard volume.owned else {
+            return Text("Brak w kolekcji").foregroundStyle(.tertiary)
+        }
+        var line = isRead
+            ? Text("Przeczytany").foregroundStyle(Color.green)
+            : Text("Kupiony").foregroundStyle(.secondary)
+        if isRead, let readDate = volume.readDate {
+            line = line + Text(verbatim: " · \(readDate.yyyyMMdd())").foregroundStyle(.secondary)
+        } else if let price = volume.price, price > 0 {
+            line = line + Text(verbatim: " · ").foregroundStyle(.secondary)
+                + Text(price, format: .currency(code: "PLN")).foregroundStyle(.secondary)
+        }
+        return line
+    }
+
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             if showsCover {
                 CoverImageView(
                     url: volume.coverURL.flatMap(URL.init(string:)),
-                    cornerRadius: 3,
+                    cornerRadius: 4,
                     maxPixelSize: ImageCache.thumbnailMaxPixelSize
                 )
                 .frame(width: 30, height: 44)
-            }
-
-            Text("#\(volume.number)")
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(volume.owned ? .primary : .secondary)
-                .frame(width: 40, alignment: .leading)
-
-            if volume.isOnItsWay {
-                StatusChip(icon: "shippingbox.fill", title: "W drodze", isActive: true, tint: .orange, action: onToggleOwned)
+                .opacity(volume.owned || volume.isOnItsWay ? 1 : 0.45)
             } else {
-                StatusChip(icon: "cart.fill", title: "Kupiony", isActive: volume.owned, action: onToggleOwned)
+                Text("\(volume.number)")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(volume.owned ? .primary : .secondary)
+                    .frame(width: 38, height: 38)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color.white.opacity(volume.owned ? 0.08 : 0.03))
+                    )
             }
-            StatusChip(icon: "checkmark.circle.fill", title: "Przeczytany", isActive: isRead, detail: partsProgress, action: onToggleRead)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tom \(volume.number)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(volume.owned || volume.isOnItsWay ? .primary : .secondary)
+                statusLine
+                    .font(.caption)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
 
             Spacer(minLength: 4)
 
-            HStack(spacing: 6) {
-                if volume.owned || volume.isOnItsWay, let price = volume.price, price > 0 {
-                    Text(price, format: .currency(code: "PLN"))
-                        .font(.caption.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.tertiary)
+            if volume.isOnItsWay {
+                RoundToggleButton(
+                    systemImage: "shippingbox.fill",
+                    accessibilityTitle: "W drodze",
+                    isOn: true,
+                    tint: .orange,
+                    isSoft: true,
+                    action: onToggleOwned
+                )
+            } else {
+                RoundToggleButton(
+                    systemImage: "cart.fill",
+                    accessibilityTitle: "Kupiony",
+                    isOn: volume.owned,
+                    isSoft: true,
+                    action: onToggleOwned
+                )
             }
+            RoundToggleButton(
+                systemImage: "checkmark",
+                accessibilityTitle: "Przeczytany",
+                isOn: isRead,
+                text: partsProgress,
+                action: onToggleRead
+            )
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(rowBackground)
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
-    }
-
-    private var rowBackground: Color {
-        if isRead {
-            return .green.opacity(isAlternate ? 0.05 : 0.03)
-        }
-        if volume.isOnItsWay {
-            return .orange.opacity(isAlternate ? 0.05 : 0.03)
-        }
-        return .white.opacity(isAlternate ? 0.025 : 0)
     }
 }
 
@@ -408,6 +445,8 @@ private struct VolumePartRow: View {
         HStack(spacing: 10) {
             if showsCover {
                 Color.clear.frame(width: 30, height: 1)
+            } else {
+                Color.clear.frame(width: 38, height: 1)
             }
 
             HStack(spacing: 3) {
@@ -419,10 +458,6 @@ private struct VolumePartRow: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
-            .frame(width: 40, alignment: .leading)
-            .padding(.leading, 6)
-
-            StatusChip(icon: "checkmark.circle.fill", title: "Przeczytana", isActive: part.read, action: onToggleRead)
 
             Spacer(minLength: 4)
 
@@ -432,46 +467,17 @@ private struct VolumePartRow: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
+
+            RoundToggleButton(
+                systemImage: "checkmark",
+                accessibilityTitle: "Przeczytana",
+                isOn: part.read,
+                action: onToggleRead
+            )
+            .scaleEffect(0.85)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 5)
-        .background(part.read ? Color.green.opacity(isAlternate ? 0.05 : 0.03) : Color.white.opacity(isAlternate ? 0.025 : 0))
-    }
-}
-
-private struct StatusChip: View {
-    let icon: String
-    let title: LocalizedStringKey
-    let isActive: Bool
-    /// Shown instead of the title when set — how many parts are read;
-    /// the row is too narrow for both next to the price.
-    var detail: String? = nil
-    var tint: Color = .green
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.caption2.weight(.bold))
-                if let detail {
-                    Text(detail)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.green)
-                } else {
-                    Text(title)
-                        .lineLimit(1)
-                }
-            }
-            .font(.caption.weight(.bold))
-            .padding(.horizontal, 9)
-            .padding(.vertical, 6)
-            .foregroundStyle(isActive ? Color.black.opacity(0.85) : .secondary)
-            .background(isActive ? tint : Color.white.opacity(0.06), in: Capsule())
-            .overlay(Capsule().stroke(isActive ? Color.clear : Color.white.opacity(0.08), lineWidth: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
+        .padding(.vertical, 2)
     }
 }
 

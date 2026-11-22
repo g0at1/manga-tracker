@@ -30,12 +30,10 @@ struct MangaDetailScreen: View {
 
     private var content: some View {
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
                 DetailHeaderView(manga: manga)
 
-                VStack(alignment: .leading, spacing: 18) {
-                    actions
-                    statsStrip
+                VStack(alignment: .leading, spacing: 16) {
                     progressCard
                     VolumesListView(manga: manga)
                     DetailSidePanelView(manga: manga)
@@ -48,8 +46,25 @@ struct MangaDetailScreen: View {
         .navigationTitle(manga.title.isEmpty ? "Szczegóły" : manga.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    manga.isFavorite = !(manga.isFavorite ?? false)
+                } label: {
+                    Label(
+                        manga.isFavorite == true ? "Usuń z ulubionych" : "Dodaj do ulubionych",
+                        systemImage: manga.isFavorite == true ? "heart.fill" : "heart"
+                    )
+                }
+                .tint(manga.isFavorite == true ? .red : nil)
+                .sensoryFeedback(.selection, trigger: manga.isFavorite)
+
                 Menu {
+                    Button("Odśwież z AniList", systemImage: "arrow.clockwise") {
+                        Task { await refreshAniListInfo() }
+                    }
+                    .disabled(isRefreshingAniList || manga.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("Szukaj ogłoszeń", systemImage: "tag") { showMarketSheet = true }
+                        .disabled(manga.title.trimmingCharacters(in: .whitespaces).isEmpty)
                     Button("Edytuj tytuł i okładkę…", systemImage: "pencil") { isEditing = true }
                     Divider()
                     if !(manga.isPlanned ?? false) {
@@ -69,7 +84,11 @@ struct MangaDetailScreen: View {
                     Divider()
                     Button("Usuń serię", systemImage: "trash", role: .destructive) { showDeleteConfirm = true }
                 } label: {
-                    Label("Więcej", systemImage: "ellipsis.circle")
+                    if isRefreshingAniList {
+                        ProgressView()
+                    } else {
+                        Label("Więcej", systemImage: "ellipsis")
+                    }
                 }
             }
         }
@@ -90,115 +109,70 @@ struct MangaDetailScreen: View {
         }
     }
 
-    // MARK: - Actions
+    // MARK: - Progress
 
-    private var actions: some View {
-        HStack(spacing: 10) {
-            GlassButton(
-                title: "Odśwież z AniList",
-                systemImage: "arrow.clockwise",
-                isLoading: isRefreshingAniList
-            ) {
-                Task { await refreshAniListInfo() }
-            }
-            .disabled(isRefreshingAniList || manga.title.trimmingCharacters(in: .whitespaces).isEmpty)
-
-            GlassButton(title: "Ogłoszenia", systemImage: "tag") {
-                showMarketSheet = true
-            }
-            .disabled(manga.title.trimmingCharacters(in: .whitespaces).isEmpty)
-
-            Spacer(minLength: 0)
-
-            Button {
-                manga.isFavorite = !(manga.isFavorite ?? false)
-            } label: {
-                Image(systemName: manga.isFavorite == true ? "heart.fill" : "heart")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(manga.isFavorite == true ? Color.red : .white.opacity(0.92))
-                    .frame(width: 34, height: 34)
-                    // Flat, like `GlassButton`: no blur to re-sample while scrolling.
-                    .background(Circle().fill(Color.black.opacity(0.6)))
-                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
-            }
-            .buttonStyle(.plain)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: manga.isFavorite)
-        }
-    }
-
-    // MARK: - Stats
-
-    private var statsStrip: some View {
-        let stats = manga.volumeStats
-
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                StatCardView(title: "tomów", value: "\(stats.total)", systemImage: "books.vertical.fill", accentColor: .blue)
-                StatCardView(title: "kupionych", value: "\(stats.owned)", systemImage: "cart.fill", accentColor: .green)
-                StatCardView(title: "przeczytanych", value: "\(stats.read)", systemImage: "checkmark.circle.fill", accentColor: .green)
-                StatCardView(
-                    title: "wydano",
-                    value: stats.totalPaid.formatted(.number.precision(.fractionLength(2)).locale(locale)),
-                    systemImage: "wallet.pass.fill",
-                    accentColor: .yellow,
-                    unit: "PLN"
-                )
-            }
-        }
-        .scrollClipDisabled()
-    }
-
+    /// Reading ring, the collection numbers, what to do next and the rating.
     private var progressCard: some View {
         let stats = manga.volumeStats
-        let completion = stats.readPercent / 100
 
-        return DetailCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text("Postęp czytania")
-                        .font(.subheadline.weight(.semibold))
-                    Spacer()
-                    Text("\(stats.read) / \(stats.total) · \(Int(stats.readPercent.rounded()))%")
-                        .font(.subheadline.weight(.bold))
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 16) {
+                ProgressRing(fraction: stats.readPercent / 100, lineWidth: 7) {
+                    Text("\(Int(stats.readPercent.rounded()))%")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
                 }
+                .frame(width: 70, height: 70)
 
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
-                        Capsule()
-                            .fill(Color.green)
-                            .frame(width: max(0, geo.size.width * completion))
-                            .shadow(color: .green.opacity(0.5), radius: 6)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(stats.read) z \(stats.total) przeczytanych")
+                        .font(.headline)
+                        .monospacedDigit()
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) { collectionFacts(stats) }
+                        VStack(alignment: .leading, spacing: 4) { collectionFacts(stats) }
                     }
-                }
-                .frame(height: 8)
-                .animation(.easeOut(duration: 0.25), value: completion)
-
-                nextStep(stats)
-
-                Divider().overlay(Color.white.opacity(0.08))
-
-                HStack(spacing: 10) {
-                    StarRatingView(
-                        rating: Binding(
-                            get: { manga.rating ?? 0 },
-                            set: { manga.rating = $0 }
-                        ),
-                        hoverRating: $hoveredRating,
-                        starSize: 22,
-                        spacing: 6
-                    )
-                    Text((manga.rating ?? 0) == 0 ? "—" : String(format: "%.1f", manga.rating ?? 0))
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                    Spacer()
-                    Text("twoja ocena")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
                 }
             }
+
+            Divider().overlay(Color.white.opacity(0.08))
+
+            nextStep(stats)
+
+            Divider().overlay(Color.white.opacity(0.08))
+
+            HStack(spacing: 10) {
+                StarRatingView(
+                    rating: Binding(
+                        get: { manga.rating ?? 0 },
+                        set: { manga.rating = $0 }
+                    ),
+                    hoverRating: $hoveredRating,
+                    starSize: 24,
+                    spacing: 8
+                )
+                Spacer()
+                Text((manga.rating ?? 0) == 0 ? "Oceń" : String(format: "%.1f", manga.rating ?? 0))
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle((manga.rating ?? 0) == 0 ? .secondary : .primary)
+            }
+        }
+        .mtCard()
+    }
+
+    @ViewBuilder
+    private func collectionFacts(_ stats: MangaVolumeStats) -> some View {
+        Label("\(stats.owned) kupionych", systemImage: "cart.fill")
+        Label(
+            stats.totalPaid.formatted(.currency(code: "PLN").locale(locale)),
+            systemImage: "wallet.pass.fill"
+        )
+        if stats.onItsWay > 0 {
+            Label("\(stats.onItsWay) w drodze", systemImage: "shippingbox.fill")
+                .foregroundStyle(.orange)
         }
     }
 
@@ -297,16 +271,18 @@ struct MangaDetailScreen: View {
 
 // MARK: - Header
 
-/// Banner fading into the page with the cover overlapping its bottom edge,
-/// then title, author, metadata pills and genres.
+/// Banner fading into the page, the cover beside the title overlapping its
+/// bottom edge, then one row of metadata and genre pills.
 private struct DetailHeaderView: View {
     let manga: Manga
 
-    private let bannerHeight: CGFloat = 200
-    private let coverWidth: CGFloat = 110
+    private let bannerHeight: CGFloat = 210
+    private let coverWidth: CGFloat = 108
+    /// How far the cover/title row reaches up into the banner.
+    private let overlap: CGFloat = 96
 
     private var coverHeight: CGFloat {
-        coverWidth * 1.46
+        coverWidth * 1.5
     }
 
     private var genres: [String] {
@@ -317,65 +293,90 @@ private struct DetailHeaderView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ZStack(alignment: .bottomLeading) {
-                banner
-                    .frame(height: bannerHeight)
-                    .frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 14) {
+            banner
+                .frame(height: bannerHeight)
+                .frame(maxWidth: .infinity)
 
+            HStack(alignment: .bottom, spacing: 14) {
                 cover
-                    .padding(.leading, 16)
-                    .offset(y: coverHeight * 0.45)
-            }
-            .padding(.bottom, coverHeight * 0.45)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text(manga.title)
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .lineLimit(3)
-
-                if let author = manga.aniListAuthor, !author.isEmpty {
-                    Label(author, systemImage: "person.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        if let status = manga.aniListStatus {
-                            MetadataPill(
-                                icon: "dot.radiowaves.left.and.right",
-                                text: formatAniListStatus(status),
-                                tint: .green
-                            )
-                        }
-                        if let score = manga.aniListAverageScore {
-                            MetadataPill(icon: "star.fill", text: "\(score)% AniList", tint: .yellow)
-                        }
-                        if manga.aniListStartDate != nil || manga.aniListEndDate != nil {
-                            MetadataPill(icon: "calendar", text: dateRangeText)
-                        }
+                VStack(alignment: .leading, spacing: 6) {
+                    statusBadges
+                    Text(manga.title)
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let author = manga.aniListAuthor, !author.isEmpty {
+                        Text(author)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
                 }
-                .scrollClipDisabled()
-
-                if !genres.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(genres, id: \.self) { genre in
-                                Text(genre)
-                                    .font(.caption.weight(.medium))
-                                    .foregroundStyle(.secondary)
-                                    .padding(.horizontal, 9)
-                                    .padding(.vertical, 4)
-                                    .background(Color.white.opacity(0.05), in: Capsule())
-                            }
-                        }
-                    }
-                    .scrollClipDisabled()
-                }
+                .padding(.bottom, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 16)
+            .padding(.top, -overlap - 14)
+
+            metadataRow
+        }
+    }
+
+    @ViewBuilder
+    private var statusBadges: some View {
+        let isSold = manga.isSold ?? false
+        let isSpinOff = manga.isSpinOff ?? false
+        let isPlanned = manga.isPlanned ?? false
+        if isSold || isSpinOff || isPlanned {
+            HStack(spacing: 6) {
+                if isSold {
+                    StatusBadge(text: "Sprzedane", color: .red)
+                }
+                if isSpinOff {
+                    StatusBadge(text: "Spin-off", color: .gray)
+                }
+                if isPlanned {
+                    StatusBadge(text: "Planowana", color: .blue)
+                }
+            }
+        }
+    }
+
+    /// AniList status, score, years and genres in one swipeable row.
+    @ViewBuilder
+    private var metadataRow: some View {
+        let hasMetadata = manga.aniListStatus != nil || manga.aniListAverageScore != nil
+            || manga.aniListStartDate != nil || manga.aniListEndDate != nil || !genres.isEmpty
+        if hasMetadata {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    if let status = manga.aniListStatus {
+                        MetadataPill(
+                            icon: "dot.radiowaves.left.and.right",
+                            text: formatAniListStatus(status),
+                            tint: .green
+                        )
+                    }
+                    if let score = manga.aniListAverageScore {
+                        MetadataPill(icon: "star.fill", text: "\(score)%", tint: .yellow)
+                    }
+                    if manga.aniListStartDate != nil || manga.aniListEndDate != nil {
+                        MetadataPill(icon: "calendar", text: dateRangeText)
+                    }
+                    ForEach(genres, id: \.self) { genre in
+                        Text(genre)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(0.04), in: Capsule())
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
         }
     }
 
@@ -384,6 +385,14 @@ private struct DetailHeaderView: View {
             ZStack {
                 if let url = URL(string: manga.bannerImage ?? ""), !(manga.bannerImage ?? "").isEmpty {
                     BannerImageView(url: url, size: proxy.size)
+                } else if let url = URL(string: manga.coverURL ?? ""), !(manga.coverURL ?? "").isEmpty {
+                    // No banner: the cover, blown up and blurred once
+                    // (static, so it isn't re-sampled while scrolling).
+                    CoverImageView(url: url, cornerRadius: 0)
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .blur(radius: 30)
+                        .opacity(0.5)
+                        .clipped()
                 } else {
                     RadialGradient(
                         colors: [Color.green.opacity(0.22), .clear],
@@ -394,8 +403,8 @@ private struct DetailHeaderView: View {
                 }
 
                 LinearGradient(
-                    colors: [.clear, Color(red: 0.055, green: 0.06, blue: 0.07)],
-                    startPoint: UnitPoint(x: 0.5, y: 0.3),
+                    colors: [.clear, MT.base.opacity(0.6), MT.base],
+                    startPoint: UnitPoint(x: 0.5, y: 0.25),
                     endPoint: .bottom
                 )
             }
@@ -420,20 +429,6 @@ private struct DetailHeaderView: View {
                     .fill(Color.black)
                     .shadow(color: .black.opacity(0.55), radius: 18, y: 10)
             )
-            .overlay(alignment: .topTrailing) {
-                VStack(alignment: .trailing, spacing: 6) {
-                    if manga.isSold ?? false {
-                        StatusBadge(text: "Sprzedane", color: .red)
-                    }
-                    if manga.isSpinOff ?? false {
-                        StatusBadge(text: "Spin-off", color: .gray)
-                    }
-                    if manga.isPlanned ?? false {
-                        StatusBadge(text: "Planowana", color: .blue)
-                    }
-                }
-                .padding(6)
-            }
     }
 
     private var dateRangeText: String {

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A single series in the library grid: cover, title, reading progress.
+/// A single series in the library grid: the cover carries the progress
+/// bar and status marks, with the title and a one-line summary below.
 ///
 /// `stats` comes from the library, which computes them for every series in
 /// one pass; walking `manga.volumes` here would fault the volumes and their
@@ -9,95 +10,111 @@ struct MangaCardView: View {
     let manga: Manga
     let stats: MangaVolumeStats
 
-    private static let cornerRadius: CGFloat = 14
+    private static let cornerRadius: CGFloat = 12
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             cover
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(manga.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(2, reservesSpace: true)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
-                HStack(alignment: .firstTextBaseline) {
-                    if stats.allRead {
-                        Label("\(stats.total)", systemImage: "checkmark.circle.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.green)
-                    } else {
-                        Text("\(stats.read)/\(stats.total)")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer(minLength: 4)
-
-                    Text("\(Int(stats.readPercent.rounded()))%")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.tertiary)
-                }
-
-                ReadingProgressBar(fraction: stats.readPercent / 100)
-
-                Text(stats.totalPaid, format: .currency(code: "PLN"))
-                    .font(.caption2)
+                summary
+                    .font(.caption2.weight(.medium))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .padding(.horizontal, 2)
         }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .fill(Color.white.opacity(0.04))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .stroke(Color.white.opacity(0.07), lineWidth: 1)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
-    /// 2:3 cover with status badges pinned to the corners.
+    @ViewBuilder
+    private var summary: some View {
+        if stats.total == 0 {
+            Text("Brak tomów")
+                .foregroundStyle(.tertiary)
+        } else if stats.allRead {
+            Label("Przeczytane \(stats.total)", systemImage: "checkmark")
+                .labelStyle(.titleAndIcon)
+                .foregroundStyle(.green)
+        } else {
+            Text("\(stats.read) z \(stats.total) · \(Int(stats.readPercent.rounded()))%")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// 2:3 cover with the marks in the corners and progress along the bottom.
     private var cover: some View {
         Color.clear
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay(
                 CoverImageView(
                     url: URL(string: manga.coverURL ?? ""),
-                    cornerRadius: 10
+                    cornerRadius: Self.cornerRadius
                 )
             )
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(alignment: .topTrailing) {
-                VStack(alignment: .trailing, spacing: 6) {
-                    if manga.isSold ?? false {
-                        StatusBadge(text: "Sprzedane", color: .red)
-                    }
-                    if manga.isSpinOff ?? false {
-                        StatusBadge(text: "Spin-off", color: .gray)
-                    }
-                    if manga.isPlanned ?? false {
-                        StatusBadge(text: "Planowana", color: .blue)
-                    }
+            .overlay(alignment: .bottom) {
+                if stats.total > 0, !stats.allRead {
+                    // Dark fade so the bar reads on light covers too.
+                    LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 28)
+                        .overlay(alignment: .bottom) {
+                            ReadingProgressBar(fraction: stats.readPercent / 100, height: 4)
+                                .padding(.horizontal, 8)
+                                .padding(.bottom, 7)
+                        }
                 }
-                .padding(8)
             }
+            .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
+            )
             .overlay(alignment: .topLeading) {
                 if manga.isFavorite ?? false {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.red)
-                        .frame(width: 26, height: 26)
-                        // A flat fill rather than a material: a blur per card
-                        // has to be re-sampled every frame while scrolling.
-                        .background(Circle().fill(Color.black.opacity(0.6)))
-                        .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
-                        .padding(8)
+                    CoverMark(systemImage: "heart.fill", tint: .red)
+                        .padding(6)
                 }
             }
+            .overlay(alignment: .topTrailing) {
+                VStack(spacing: 4) {
+                    if stats.allRead {
+                        CoverMark(systemImage: "checkmark", tint: .green, filled: true)
+                    }
+                    if manga.isSold ?? false {
+                        CoverMark(systemImage: "tag.fill", tint: .red)
+                    }
+                    if manga.isPlanned ?? false {
+                        CoverMark(systemImage: "bookmark.fill", tint: .blue)
+                    }
+                    if manga.isSpinOff ?? false {
+                        CoverMark(systemImage: "arrow.triangle.branch", tint: .white)
+                    }
+                }
+                .padding(6)
+            }
+    }
+}
+
+/// Small round icon pinned on a cover corner.
+struct CoverMark: View {
+    let systemImage: String
+    let tint: Color
+    var filled = false
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(filled ? Color.black.opacity(0.85) : tint)
+            .frame(width: 22, height: 22)
+            // A flat fill rather than a material: a blur per card has to be
+            // re-sampled every frame while scrolling.
+            .background(Circle().fill(filled ? tint : Color.black.opacity(0.65)))
+            .overlay(Circle().stroke(Color.white.opacity(filled ? 0 : 0.16), lineWidth: 1))
     }
 }
 
@@ -110,10 +127,8 @@ struct StatusBadge: View {
         Text(text)
             .font(.caption2.weight(.bold))
             .foregroundStyle(.white)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 5)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .background(color.opacity(0.95), in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.85), lineWidth: 1))
-            .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
     }
 }

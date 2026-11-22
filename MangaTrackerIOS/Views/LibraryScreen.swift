@@ -8,7 +8,6 @@ struct LibraryScreen: View {
     @Binding var path: [Manga]
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.locale) private var locale
 
     @AppStorage("librarySortOption") private var sortOptionRaw: String = LibrarySortOption.manual.rawValue
     @AppStorage("librarySortAscending") private var sortAscending: Bool = true
@@ -64,22 +63,47 @@ struct LibraryScreen: View {
         MangaLibraryStats(mangas: mangas)
     }
 
+    /// Series with an owned volume left to read, most recently read first.
+    private func continueReading(_ statsByID: MangaStatsByID) -> [(manga: Manga, stats: MangaVolumeStats)] {
+        mangas
+            .filter { LibraryCategory.all.contains($0) && (!hideSpinOffs || $0.isSpinOff != true) }
+            .map { (manga: $0, stats: statsByID.stats(for: $0)) }
+            .filter { $0.stats.nextUnread != nil }
+            .sorted { ($0.stats.lastReadDate ?? .distantPast) > ($1.stats.lastReadDate ?? .distantPast) }
+            .prefix(12)
+            .map { $0 }
+    }
+
     var body: some View {
         let statsByID = mangas.volumeStatsByID
         let ordered = onTheirWay(statsByID)
+        // The home sections only show on the plain library view.
+        let isHome = category == .all && searchText.isEmpty
+        let reading = isHome ? continueReading(statsByID) : []
 
         ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 18) {
-                statsStrip
-                // Only on the plain library view, like the Mac's home screen.
-                if category == .all, searchText.isEmpty, !ordered.isEmpty {
-                    OnTheirWayCard(mangas: ordered) { path.append($0) }
+            LazyVStack(alignment: .leading, spacing: 20, pinnedViews: .sectionHeaders) {
+                if isHome, !mangas.isEmpty {
+                    LibraryOverviewCard(stats: stats)
                         .padding(.horizontal, horizontalPadding)
                 }
-                categoryChips(counts: categoryCounts(statsByID))
-                grid(mangas: filteredMangas(statsByID), statsByID: statsByID)
+                if !reading.isEmpty {
+                    ContinueReadingRail(items: reading) { path.append($0) }
+                }
+                if isHome, !ordered.isEmpty {
+                    OnTheirWayStrip(mangas: ordered) { path.append($0) }
+                        .padding(.horizontal, horizontalPadding)
+                }
+
+                Section {
+                    grid(mangas: filteredMangas(statsByID), statsByID: statsByID)
+                } header: {
+                    LibraryFilterBar(counts: categoryCounts(statsByID), selection: $categoryRaw) {
+                        sortMenu
+                    }
+                }
             }
-            .padding(.top, 8)
+            .padding(.top, 4)
             .padding(.bottom, 32)
         }
         .background(AppBackgroundView())
@@ -94,7 +118,6 @@ struct LibraryScreen: View {
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
-                sortMenu
                 Button {
                     isScanningVolume = true
                 } label: {
@@ -143,68 +166,7 @@ struct LibraryScreen: View {
         }
     }
 
-    // MARK: - Header
-
-    private var statsStrip: some View {
-        // Computed once: every tile reading `self.stats` would walk the
-        // whole library again.
-        let stats = stats
-
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                StatCardView(
-                    title: "serii",
-                    value: "\(stats.mangaCount)",
-                    systemImage: "books.vertical.fill",
-                    accentColor: .blue
-                )
-                StatCardView(
-                    title: "tomów",
-                    value: "\(stats.ownedVolumesCount)",
-                    systemImage: "square.stack.3d.up.fill",
-                    accentColor: .green
-                )
-                StatCardView(
-                    title: "przeczytane",
-                    value: stats.totalReadPercent.formatted(.number.precision(.fractionLength(1)).locale(locale)) + "%",
-                    systemImage: "circle.dashed.inset.filled",
-                    accentColor: .green
-                )
-                StatCardView(
-                    title: "łączna wartość",
-                    value: stats.totalPaid.formatted(.number.precision(.fractionLength(2)).locale(locale)),
-                    systemImage: "wallet.pass.fill",
-                    accentColor: .yellow,
-                    unit: "PLN"
-                )
-                StatCardView(
-                    title: "streak",
-                    value: L("%lld dni", stats.currentReadStreak),
-                    systemImage: stats.didReadToday ? "flame.fill" : "flame",
-                    accentColor: stats.didReadToday ? .orange : .gray
-                )
-            }
-            .padding(.horizontal, horizontalPadding)
-        }
-    }
-
-    private func categoryChips(counts: [LibraryCategory: Int]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(LibraryCategory.allCases) { section in
-                    FilterChip(
-                        title: section.chipLabel,
-                        systemImage: section.systemImage,
-                        count: counts[section, default: 0],
-                        isSelected: category == section
-                    ) {
-                        categoryRaw = section.rawValue
-                    }
-                }
-            }
-            .padding(.horizontal, horizontalPadding)
-        }
-    }
+    // MARK: - Sort
 
     private var sortMenu: some View {
         Menu {
@@ -228,7 +190,14 @@ struct LibraryScreen: View {
 
             Toggle("Ukryj spin-offy", isOn: $hideSpinOffs)
         } label: {
-            Label("Sortuj", systemImage: hideSpinOffs ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            Image(systemName: "arrow.up.arrow.down")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(hideSpinOffs ? Color.green : .secondary)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(Color.white.opacity(0.07)))
+                .overlay(Circle().stroke(Color.white.opacity(0.08), lineWidth: 1))
+                .contentShape(Circle())
+                .accessibilityLabel(Text("Sortuj"))
         }
     }
 
@@ -239,14 +208,6 @@ struct LibraryScreen: View {
         statsByID: MangaStatsByID
     ) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(category == .all ? "Wszystkie serie" : category.label)
-                    .font(.title3.weight(.bold))
-                Text("(\(filteredMangas.count))")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-            }
-
             if mangas.isEmpty {
                 ContentUnavailableView {
                     Label("Pusta biblioteka", systemImage: "books.vertical")
@@ -266,7 +227,7 @@ struct LibraryScreen: View {
                 )
                 .padding(.vertical, 40)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 180), spacing: 14, alignment: .top)], spacing: 22) {
                     ForEach(filteredMangas) { manga in
                         let stats = statsByID.stats(for: manga)
                         NavigationLink(value: manga) {
