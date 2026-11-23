@@ -78,11 +78,11 @@ struct CalendarPickerView: View {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.04))
+                .fill(Color.mtInk.opacity(0.04))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.07), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.07), lineWidth: 1)
         )
     }
 
@@ -92,7 +92,7 @@ struct CalendarPickerView: View {
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            SubtleButton(title: "Dziś", tint: .green) {
+            SubtleButton(title: "Dziś", tint: Color.mtAccent) {
                 let today = Date()
                 selection = today
                 displayedMonth = today
@@ -123,7 +123,7 @@ private struct NavButton: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Color.white.opacity(isHovered ? 0.12 : 0.06)))
+                .background(Circle().fill(Color.mtInk.opacity(isHovered ? 0.12 : 0.06)))
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
@@ -149,11 +149,11 @@ private struct DayCell: View {
                 .frame(width: size, height: size)
                 .background(
                     Circle().fill(
-                        isSelected ? Color.green : Color.white.opacity(isHovered ? 0.1 : 0)
+                        isSelected ? Color.mtAccent : Color.mtInk.opacity(isHovered ? 0.1 : 0)
                     )
                 )
                 .overlay(
-                    Circle().stroke(isToday && !isSelected ? Color.green.opacity(0.7) : .clear, lineWidth: 1)
+                    Circle().stroke(isToday && !isSelected ? Color.mtAccent.opacity(0.7) : .clear, lineWidth: 1)
                 )
                 .contentShape(Circle())
         }
@@ -164,13 +164,13 @@ private struct DayCell: View {
 
     private var foreground: Color {
         if isSelected {
-            return Color.black.opacity(0.85)
+            return Color.mtOnAccent
         }
         if !isInMonth {
             return Color.secondary.opacity(0.4)
         }
         if isToday {
-            return .green
+            return Color.mtAccent
         }
         return .primary
     }

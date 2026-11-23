@@ -1,19 +1,27 @@
 import SwiftUI
 
-/// Shared dark surface used behind every column so the sidebar,
+/// Shared surface used behind every column so the sidebar,
 /// library and detail views read as one surface.
 ///
-/// A flat charcoal base with two soft radial glows: the app's green accent
-/// in the top-left and a cool teal in the bottom-right.
+/// A flat base (charcoal, or a cool off-white in light mode) with two soft
+/// radial glows: the chosen accent in the top-left and its companion colour
+/// in the bottom-right.
 struct AppBackgroundView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Tints read much stronger on a light base, so they're halved there.
+    private var glowStrength: Double {
+        colorScheme == .dark ? 1 : 0.5
+    }
+
     var body: some View {
         ZStack {
-            Color(red: 0.055, green: 0.06, blue: 0.07)
+            Color.mtBase
 
             RadialGradient(
                 colors: [
-                    Color.green.opacity(0.14),
-                    Color.green.opacity(0.04),
+                    Color.mtAccent.opacity(0.14 * glowStrength),
+                    Color.mtAccent.opacity(0.04 * glowStrength),
                     .clear,
                 ],
                 center: .topLeading,
@@ -23,8 +31,8 @@ struct AppBackgroundView: View {
 
             RadialGradient(
                 colors: [
-                    Color.teal.opacity(0.10),
-                    Color.teal.opacity(0.03),
+                    Color.mtGlow.opacity(0.10 * glowStrength),
+                    Color.mtGlow.opacity(0.03 * glowStrength),
                     .clear,
                 ],
                 center: .bottomTrailing,
@@ -34,7 +42,7 @@ struct AppBackgroundView: View {
 
             // Slight vertical falloff so the bottom of tall windows stays grounded.
             LinearGradient(
-                colors: [.clear, Color.black.opacity(0.25)],
+                colors: [.clear, Color.black.opacity(colorScheme == .dark ? 0.25 : 0.03)],
                 startPoint: .top,
                 endPoint: .bottom
             )

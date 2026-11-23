@@ -110,7 +110,7 @@ struct ShelfView: View {
                 title: "tomów na półce",
                 value: "\(volumes.count)",
                 systemImage: "books.vertical.fill",
-                accentColor: .green
+                accentColor: Color.mtAccent
             )
             StatCardView(
                 title: "serii",
@@ -185,7 +185,7 @@ private struct ShelfRow: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Color.white.opacity(0.08), in: Capsule())
+                    .background(Color.mtInk.opacity(0.08), in: Capsule())
                 Spacer(minLength: 0)
             }
 
@@ -230,7 +230,7 @@ private struct ShelfVolume: View {
                 if volume.read == true {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 14))
-                        .foregroundStyle(.white, .green)
+                        .foregroundStyle(.white, Color.mtAccent)
                         .shadow(radius: 2)
                         .padding(4)
                 }

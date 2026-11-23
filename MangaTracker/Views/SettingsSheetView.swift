@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// App preferences: UI language, sync, e-mail reminders and backups.
+/// App preferences: UI language, appearance, sync, e-mail reminders and backups.
 struct SettingsSheetView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -41,7 +41,7 @@ struct SettingsSheetView: View {
             }
             .frame(height: min(cardsHeight, Self.maxCardsHeight))
 
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Color.mtInk.opacity(0.06))
 
             HStack {
                 Text("MangaTracker \(appVersion)")
@@ -82,6 +82,8 @@ struct SettingsSheetView: View {
                 }
             }
 
+            AppearanceSettingsCard()
+
             SyncSettingsCard()
 
             ReminderSettingsCard()
@@ -103,7 +105,7 @@ struct SettingsSheetView: View {
                         .frame(width: 110)
                     }
 
-                    Divider().overlay(Color.white.opacity(0.06))
+                    Divider().overlay(Color.mtInk.opacity(0.06))
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -124,7 +126,7 @@ struct SettingsSheetView: View {
                             .tooltip("Wybierz inny folder")
                     }
 
-                    Divider().overlay(Color.white.opacity(0.06))
+                    Divider().overlay(Color.mtInk.opacity(0.06))
 
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {

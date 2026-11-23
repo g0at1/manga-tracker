@@ -73,11 +73,11 @@ private struct ToolbarBackdrop: View {
     var body: some View {
         GeometryReader { proxy in
             VStack(spacing: 0) {
-                Color(red: 0.055, green: 0.06, blue: 0.07)
+                Color.mtBase
                     .frame(height: proxy.safeAreaInsets.top)
                     .overlay(alignment: .bottom) {
                         Rectangle()
-                            .fill(Color.white.opacity(0.07))
+                            .fill(Color.mtInk.opacity(0.07))
                             .frame(height: 1)
                     }
                 Spacer(minLength: 0)

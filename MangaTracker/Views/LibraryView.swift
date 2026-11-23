@@ -174,13 +174,13 @@ struct LibraryView: View {
                     title: "tomów",
                     value: "\(stats.ownedVolumesCount)",
                     systemImage: "square.stack.3d.up.fill",
-                    accentColor: .green
+                    accentColor: Color.mtAccent
                 )
                 StatCardView(
                     title: "przeczytane",
                     value: stats.totalReadPercent.formatted(.number.precision(.fractionLength(1)).locale(locale)) + "%",
                     systemImage: "circle.dashed.inset.filled",
-                    accentColor: .green
+                    accentColor: Color.mtAccent
                 )
                 StatCardView(
                     title: "łączna wartość",
@@ -217,15 +217,15 @@ struct LibraryView: View {
                     // Fade into the page on the left and at the bottom.
                     LinearGradient(
                         colors: [
-                            Color(red: 0.055, green: 0.06, blue: 0.07),
-                            Color(red: 0.055, green: 0.06, blue: 0.07).opacity(0.6),
+                            Color.mtBase,
+                            Color.mtBase.opacity(0.6),
                             .clear,
                         ],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                     LinearGradient(
-                        colors: [.clear, Color(red: 0.055, green: 0.06, blue: 0.07)],
+                        colors: [.clear, Color.mtBase],
                         startPoint: UnitPoint(x: 0.5, y: 0.55),
                         endPoint: .bottom
                     )
@@ -234,10 +234,10 @@ struct LibraryView: View {
                         Text(featured.title)
                             .font(.system(size: 22, weight: .regular, design: .serif))
                             .italic()
-                            .foregroundStyle(.white.opacity(0.8))
+                            .foregroundStyle(Color.mtInk.opacity(0.8))
                         Text(featured.aniListAuthor ?? "")
                             .font(.caption.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.55))
+                            .foregroundStyle(Color.mtInk.opacity(0.55))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(.bottom, 28)
@@ -262,35 +262,35 @@ struct LibraryView: View {
                             .fill(Color.black.opacity(0.18))
                     )
             }
-            .foregroundStyle(Color.black.opacity(0.85))
+            .foregroundStyle(Color.mtOnAccent)
             .padding(.leading, 14)
             .padding(.trailing, 10)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.green)
+                    .fill(Color.mtAccent)
             )
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .keyboardShortcut("n", modifiers: .command)
         .tooltip("Dodaj nową serię (⌘N)")
-        .shadow(color: .green.opacity(0.35), radius: 10, y: 4)
+        .shadow(color: Color.mtAccent.opacity(0.35), radius: 10, y: 4)
     }
 
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(Color.mtInk.opacity(0.75))
 
             TextField(
                 "",
                 text: $searchText,
-                prompt: Text("Szukaj tytułu…").foregroundStyle(.white.opacity(0.6))
+                prompt: Text("Szukaj tytułu…").foregroundStyle(Color.mtInk.opacity(0.6))
             )
             .textFieldStyle(.plain)
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
             .focused($searchFocused)
 
             if !searchText.isEmpty {
@@ -298,18 +298,18 @@ struct LibraryView: View {
                     searchText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Color.mtInk.opacity(0.6))
                 }
                 .buttonStyle(.plain)
             } else {
                 Text("⌘K")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color.mtInk.opacity(0.6))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(
                         RoundedRectangle(cornerRadius: 5, style: .continuous)
-                            .fill(Color.white.opacity(0.12))
+                            .fill(Color.mtInk.opacity(0.12))
                     )
             }
         }
@@ -317,12 +317,12 @@ struct LibraryView: View {
         .padding(.vertical, 9)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(red: 0.055, green: 0.06, blue: 0.07).opacity(0.8))
+                .fill(Color.mtBase.opacity(0.8))
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.white.opacity(searchFocused ? 0.4 : 0.22), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(searchFocused ? 0.4 : 0.22), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
     }
@@ -391,7 +391,7 @@ struct LibraryView: View {
                 } actions: {
                     Button("Dodaj mangę", action: onAddManga)
                         .buttonStyle(.borderedProminent)
-                        .tint(.green)
+                        .tint(Color.mtAccent)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 40)
@@ -494,6 +494,6 @@ struct LibraryView: View {
         .menuStyle(.borderlessButton)
         .buttonStyle(.bordered)
         .controlSize(.regular)
-        .tint(hideSpinOffs ? .green : .primary)
+        .tint(hideSpinOffs ? Color.mtAccent : .primary)
     }
 }

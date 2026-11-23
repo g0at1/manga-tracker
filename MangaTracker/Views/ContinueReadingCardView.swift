@@ -56,9 +56,9 @@ struct ContinueReadingCardView: View {
                         .padding(.vertical, 7)
                         .background(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color.green.opacity(isHovered ? 0.32 : 0.22))
+                                .fill(Color.mtAccent.opacity(isHovered ? 0.32 : 0.22))
                         )
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Color.mtAccent)
                 }
                 .buttonStyle(.plain)
             }
@@ -68,11 +68,11 @@ struct ContinueReadingCardView: View {
         .frame(width: 320, height: 160)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(isHovered ? 0.07 : 0.04))
+                .fill(Color.mtInk.opacity(isHovered ? 0.07 : 0.04))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(isHovered ? 0.16 : 0.07), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(isHovered ? 0.16 : 0.07), lineWidth: 1)
         )
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .onTapGesture(perform: onOpen)

@@ -192,10 +192,10 @@ struct LibraryScreen: View {
         } label: {
             Image(systemName: "arrow.up.arrow.down")
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(hideSpinOffs ? Color.green : .secondary)
+                .foregroundStyle(hideSpinOffs ? Color.mtAccent : .secondary)
                 .frame(width: 32, height: 32)
-                .background(Circle().fill(Color.white.opacity(0.07)))
-                .overlay(Circle().stroke(Color.white.opacity(0.08), lineWidth: 1))
+                .background(Circle().fill(Color.mtInk.opacity(0.07)))
+                .overlay(Circle().stroke(Color.mtInk.opacity(0.08), lineWidth: 1))
                 .contentShape(Circle())
                 .accessibilityLabel(Text("Sortuj"))
         }
@@ -216,7 +216,7 @@ struct LibraryScreen: View {
                 } actions: {
                     Button("Dodaj mangę") { isAddingManga = true }
                         .buttonStyle(.borderedProminent)
-                        .tint(.green)
+                        .tint(Color.mtAccent)
                 }
                 .padding(.vertical, 40)
             } else if filteredMangas.isEmpty {

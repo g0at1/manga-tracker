@@ -39,8 +39,7 @@ struct MangaTrackerIOSApp: App {
                 .environment(\.locale, language.locale)
                 .id(language)
                 .environment(syncEngine)
-                // The palette is built for the Mac app's dark surface.
-                .preferredColorScheme(.dark)
+                .themed()
                 .onAppear {
                     syncEngine.start()
                 }

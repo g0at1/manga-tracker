@@ -29,7 +29,7 @@ struct LibraryOverviewCard: View {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 14) {
                 GridRow {
                     MiniMetric(value: "\(stats.mangaCount)", title: "serii", systemImage: "books.vertical.fill", tint: .blue)
-                    MiniMetric(value: "\(stats.ownedVolumesCount)", title: "tomów", systemImage: "square.stack.3d.up.fill", tint: .green)
+                    MiniMetric(value: "\(stats.ownedVolumesCount)", title: "tomów", systemImage: "square.stack.3d.up.fill", tint: Color.mtAccent)
                 }
                 GridRow {
                     MiniMetric(
@@ -124,9 +124,9 @@ private struct ContinueReadingCard: View {
                 } label: {
                     Image(systemName: "checkmark")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color.black.opacity(0.85))
+                        .foregroundStyle(Color.mtOnAccent)
                         .frame(width: 40, height: 40)
-                        .background(Circle().fill(Color.green))
+                        .background(Circle().fill(Color.mtAccent))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -138,11 +138,11 @@ private struct ContinueReadingCard: View {
         .frame(width: 290, height: 98)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.white.opacity(0.05))
+                .fill(Color.mtInk.opacity(0.05))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.white.opacity(0.07), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.07), lineWidth: 1)
         )
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .onTapGesture(perform: onOpen)
@@ -181,7 +181,7 @@ struct OnTheirWayStrip: View {
                 } label: {
                     Label("Dostarczone", systemImage: "checkmark")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(Color.black.opacity(0.85))
+                        .foregroundStyle(Color.mtOnAccent)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 7)
                         .background(Capsule().fill(Color.orange))
@@ -271,7 +271,7 @@ struct LibraryFilterBar<SortMenu: View>: View {
         .background(MT.base.opacity(isPinned ? 0.97 : 0))
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(isPinned ? 0.08 : 0))
+                .fill(Color.mtInk.opacity(isPinned ? 0.08 : 0))
                 .frame(height: 0.5)
         }
         .onGeometryChange(for: Bool.self) { proxy in

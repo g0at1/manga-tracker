@@ -45,7 +45,7 @@ struct ToastView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.secondary)
                         .frame(width: 24, height: 24)
-                        .background(.white.opacity(0.1), in: Circle())
+                        .background(Color.mtInk.opacity(0.1), in: Circle())
                 }
                 .buttonStyle(.plain)
             }
@@ -68,7 +68,7 @@ struct ToastView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(.white.opacity(0.12), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.12), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
         .onAppear {

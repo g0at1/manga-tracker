@@ -64,7 +64,7 @@ struct UpcomingView: View {
                 title: "najbliższa premiera",
                 value: schedule.entries.first.map { $0.releaseDate.yyyyMMdd() } ?? "—",
                 systemImage: "calendar.badge.clock",
-                accentColor: .green
+                accentColor: Color.mtAccent
             )
             StatCardView(
                 title: "w ciągu 30 dni",
@@ -101,13 +101,13 @@ struct UpcomingView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .background(Color.mtInk.opacity(0.08), in: Capsule())
                     Spacer()
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
 
-                Divider().overlay(Color.white.opacity(0.06))
+                Divider().overlay(Color.mtInk.opacity(0.06))
 
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                     UpcomingRow(entry: entry, isAlternate: index.isMultiple(of: 2)) {
@@ -247,12 +247,12 @@ private struct UpcomingRow: View {
                     .monospacedDigit()
                 Text(relativeText)
                     .font(.caption.weight(isSoon ? .semibold : .regular))
-                    .foregroundStyle(isSoon ? Color.green : .secondary)
+                    .foregroundStyle(isSoon ? Color.mtAccent : .secondary)
             }
             .frame(width: 130, alignment: .trailing)
 
             if let url = entry.buyURL {
-                SubtleButton(title: "Kup", systemImage: "cart", tint: .green) {
+                SubtleButton(title: "Kup", systemImage: "cart", tint: Color.mtAccent) {
                     NSWorkspace.shared.open(url)
                 }
             } else {
@@ -262,7 +262,7 @@ private struct UpcomingRow: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
         .background(
-            isHovered ? Color.white.opacity(0.05) : Color.white.opacity(isAlternate ? 0.025 : 0)
+            isHovered ? Color.mtInk.opacity(0.05) : Color.mtInk.opacity(isAlternate ? 0.025 : 0)
         )
         .onHover { isHovered = $0 }
         .contextMenu {

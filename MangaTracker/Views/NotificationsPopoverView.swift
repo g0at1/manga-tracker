@@ -48,12 +48,12 @@ struct NotificationsPopoverView: View {
             if toastService.unreadInboxCount > 0 {
                 Text("\(toastService.unreadInboxCount) nowe")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(Color.green)
+                    .foregroundStyle(Color.mtAccent)
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Color.green.opacity(0.16), in: Capsule())
+                    .background(Color.mtAccent.opacity(0.16), in: Capsule())
             }
 
             Spacer(minLength: 8)
@@ -108,7 +108,7 @@ private struct HeaderAction: View {
                 .frame(width: 26, height: 26)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(Color.white.opacity(isHovered && isEnabled ? 0.1 : 0.05))
+                        .fill(Color.mtInk.opacity(isHovered && isEnabled ? 0.1 : 0.05))
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
@@ -168,13 +168,13 @@ private struct NotificationRow: View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.secondary)
                             .frame(width: 20, height: 20)
-                            .background(Color.white.opacity(0.1), in: Circle())
+                            .background(Color.mtInk.opacity(0.1), in: Circle())
                     }
                     .buttonStyle(.plain)
                     .tooltip("Usuń")
                 } else if !entry.isRead {
                     Circle()
-                        .fill(Color.green)
+                        .fill(Color.mtAccent)
                         .frame(width: 8, height: 8)
                 }
             }
@@ -186,8 +186,8 @@ private struct NotificationRow: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(
                     entry.isRead
-                        ? Color.white.opacity(isHovered ? 0.05 : 0)
-                        : Color.white.opacity(isHovered ? 0.08 : 0.045)
+                        ? Color.mtInk.opacity(isHovered ? 0.05 : 0)
+                        : Color.mtInk.opacity(isHovered ? 0.08 : 0.045)
                 )
         )
         .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

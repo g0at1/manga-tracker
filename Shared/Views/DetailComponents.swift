@@ -10,11 +10,11 @@ struct DetailCard<Content: View>: View {
             .padding(padding)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.white.opacity(0.04))
+                    .fill(Color.mtCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(Color.white.opacity(0.07), lineWidth: 1)
+                    .stroke(Color.mtCardStroke, lineWidth: 1)
             )
     }
 }
@@ -28,7 +28,7 @@ struct DetailCardTitle: View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
             Text(title)
                 .font(.headline)
         }
@@ -96,8 +96,8 @@ struct MetadataPill: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.white.opacity(0.06), in: Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
+        .background(Color.mtInk.opacity(0.06), in: Capsule())
+        .overlay(Capsule().stroke(Color.mtInk.opacity(0.08), lineWidth: 1))
     }
 }
 
@@ -120,12 +120,12 @@ struct AccentButton: View {
                 Text(title)
                     .font(.system(size: 13, weight: .semibold))
             }
-            .foregroundStyle(Color.black.opacity(0.85))
+            .foregroundStyle(Color.mtOnAccent)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.green.opacity(isEnabled ? (isHovered ? 1 : 0.9) : 0.35))
+                    .fill(Color.mtAccent.opacity(isEnabled ? (isHovered ? 1 : 0.9) : 0.35))
             )
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
@@ -166,11 +166,11 @@ struct SubtleButton: View {
             .padding(.vertical, 7)
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(Color.white.opacity(isHovered ? 0.1 : 0.06))
+                    .fill(Color.mtInk.opacity(isHovered ? 0.1 : 0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                    .stroke(Color.mtInk.opacity(0.08), lineWidth: 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
@@ -189,11 +189,11 @@ extension View {
             .frame(width: width)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(Color.white.opacity(0.06))
+                    .fill(Color.mtInk.opacity(0.06))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.white.opacity(0.09), lineWidth: 1)
+                    .stroke(Color.mtInk.opacity(0.09), lineWidth: 1)
             )
     }
 }

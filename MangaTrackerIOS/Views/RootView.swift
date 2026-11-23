@@ -19,7 +19,6 @@ struct RootView: View {
                         MangaDetailScreen(manga: manga)
                     }
             }
-            .tint(.green)
 
             ToastOverlayView(toastService: toastService)
         }

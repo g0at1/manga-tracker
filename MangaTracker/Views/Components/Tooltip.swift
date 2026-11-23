@@ -75,7 +75,7 @@ private struct TooltipBubble: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
+                    .strokeBorder(Color.mtInk.opacity(0.12), lineWidth: 1)
             )
             .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
             // Room for the shadow inside the transparent panel.

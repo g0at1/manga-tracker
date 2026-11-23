@@ -23,7 +23,7 @@ struct NavigationSidebarView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "books.vertical.fill")
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color.mtAccent)
                     Text("MangaTracker")
                         .font(.title3.weight(.bold))
                     Spacer(minLength: 0)
@@ -113,7 +113,7 @@ private struct SidebarRow: View {
                 Image(systemName: systemImage)
                     .font(.system(size: 14, weight: .medium))
                     .frame(width: 20)
-                    .foregroundStyle(isSelected ? Color.green : .secondary)
+                    .foregroundStyle(isSelected ? Color.mtAccent : .secondary)
 
                 Text(title)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
@@ -124,7 +124,7 @@ private struct SidebarRow: View {
                 if let count {
                     Text("\(count)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(isSelected ? Color.green : Color.secondary.opacity(0.7))
+                        .foregroundStyle(isSelected ? Color.mtAccent : Color.secondary.opacity(0.7))
                 }
 
                 if badge > 0 {
@@ -142,8 +142,8 @@ private struct SidebarRow: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(
                         isSelected
-                            ? Color.green.opacity(0.16)
-                            : Color.white.opacity(isHovered ? 0.05 : 0)
+                            ? Color.mtAccent.opacity(0.16)
+                            : Color.mtInk.opacity(isHovered ? 0.05 : 0)
                     )
             )
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

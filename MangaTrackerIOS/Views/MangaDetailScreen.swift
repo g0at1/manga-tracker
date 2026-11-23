@@ -137,11 +137,11 @@ struct MangaDetailScreen: View {
                 }
             }
 
-            Divider().overlay(Color.white.opacity(0.08))
+            Divider().overlay(Color.mtInk.opacity(0.08))
 
             nextStep(stats)
 
-            Divider().overlay(Color.white.opacity(0.08))
+            Divider().overlay(Color.mtInk.opacity(0.08))
 
             HStack(spacing: 10) {
                 StarRatingView(
@@ -232,7 +232,7 @@ struct MangaDetailScreen: View {
         } else {
             Label("Wszystkie tomy przeczytane", systemImage: "checkmark.seal.fill")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
         }
     }
 
@@ -357,7 +357,7 @@ private struct DetailHeaderView: View {
                         MetadataPill(
                             icon: "dot.radiowaves.left.and.right",
                             text: formatAniListStatus(status),
-                            tint: .green
+                            tint: Color.mtAccent
                         )
                     }
                     if let score = manga.aniListAverageScore {
@@ -372,7 +372,7 @@ private struct DetailHeaderView: View {
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.04), in: Capsule())
+                            .background(Color.mtInk.opacity(0.04), in: Capsule())
                     }
                 }
                 .padding(.horizontal, 16)
@@ -395,7 +395,7 @@ private struct DetailHeaderView: View {
                         .clipped()
                 } else {
                     RadialGradient(
-                        colors: [Color.green.opacity(0.22), .clear],
+                        colors: [Color.mtAccent.opacity(0.22), .clear],
                         center: .topLeading,
                         startRadius: 0,
                         endRadius: 500
@@ -420,7 +420,7 @@ private struct DetailHeaderView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                    .stroke(Color.mtInk.opacity(0.12), lineWidth: 1)
             )
             // Shadow cast by a plain shape behind the cover: shadowing the
             // image itself needs an offscreen pass on every scrolled frame.

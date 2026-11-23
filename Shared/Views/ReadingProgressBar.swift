@@ -10,11 +10,11 @@ struct ReadingProgressBar: View {
 
     var body: some View {
         Capsule()
-            .fill(Color.white.opacity(0.1))
+            .fill(Color.mtInk.opacity(0.1))
             .overlay(alignment: .leading) {
                 GeometryReader { proxy in
                     Capsule()
-                        .fill(Color.green)
+                        .fill(Color.mtAccent)
                         .frame(width: proxy.size.width * min(max(fraction, 0), 1))
                 }
             }

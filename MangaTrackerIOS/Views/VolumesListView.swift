@@ -91,7 +91,7 @@ struct VolumesListView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
 
-                Divider().overlay(Color.white.opacity(0.06))
+                Divider().overlay(Color.mtInk.opacity(0.06))
 
                 if displayedVolumes.isEmpty {
                     ContentUnavailableView(
@@ -112,7 +112,7 @@ struct VolumesListView: View {
                             VStack(spacing: 0) {
                                 if index > 0 {
                                     Divider()
-                                        .overlay(Color.white.opacity(0.05))
+                                        .overlay(Color.mtInk.opacity(0.05))
                                         .padding(.leading, 14)
                                 }
                                 VolumeRow(
@@ -206,7 +206,7 @@ struct VolumesListView: View {
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.secondary)
                         .frame(width: 28, height: 28)
-                        .background(Color.white.opacity(0.06), in: Circle())
+                        .background(Color.mtInk.opacity(0.06), in: Circle())
                 }
             }
 
@@ -355,7 +355,7 @@ private struct VolumeRow: View {
             return Text("Brak w kolekcji").foregroundStyle(.tertiary)
         }
         var line = isRead
-            ? Text("Przeczytany").foregroundStyle(Color.green)
+            ? Text("Przeczytany").foregroundStyle(Color.mtAccent)
             : Text("Kupiony").foregroundStyle(.secondary)
         if isRead, let readDate = volume.readDate {
             line = line + Text(verbatim: " · \(readDate.yyyyMMdd())").foregroundStyle(.secondary)
@@ -384,7 +384,7 @@ private struct VolumeRow: View {
                     .frame(width: 38, height: 38)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color.white.opacity(volume.owned ? 0.08 : 0.03))
+                            .fill(Color.mtInk.opacity(volume.owned ? 0.08 : 0.03))
                     )
             }
 

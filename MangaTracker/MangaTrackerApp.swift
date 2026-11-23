@@ -82,10 +82,11 @@ struct MangaTrackerApp: App {
 }
 
 private extension View {
-    /// Applies the chosen UI language. The `id` rebuilds the tree on change so
+    /// Applies the chosen UI language and theme. The `id` rebuilds the tree on change so
     /// strings assembled in code pick up the new language too.
     func localized(_ language: AppLanguage) -> some View {
         environment(\.locale, language.locale)
             .id(language)
+            .themed()
     }
 }

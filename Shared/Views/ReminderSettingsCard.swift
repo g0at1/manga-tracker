@@ -123,7 +123,7 @@ struct ReminderSettingsCard: View {
             #endif
         }
 
-        Divider().overlay(Color.white.opacity(0.06))
+        Divider().overlay(Color.mtInk.opacity(0.06))
 
         status(settings)
     }

@@ -65,8 +65,8 @@ struct DashboardView: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 175, maximum: 260), spacing: 12)], spacing: 12) {
             StatCardView(title: "serii", value: "\(data.totalSeries)", systemImage: "books.vertical.fill", accentColor: .blue, expands: true)
             StatCardView(title: "wszystkich tomów", value: "\(data.totalVolumes)", systemImage: "square.stack.3d.up.fill", accentColor: .teal, expands: true)
-            StatCardView(title: "kupionych", value: "\(data.ownedVolumes)", systemImage: "cart.fill", accentColor: .green, expands: true)
-            StatCardView(title: "przeczytanych", value: "\(data.readVolumes)", systemImage: "checkmark.circle.fill", accentColor: .green, expands: true)
+            StatCardView(title: "kupionych", value: "\(data.ownedVolumes)", systemImage: "cart.fill", accentColor: Color.mtAccent, expands: true)
+            StatCardView(title: "przeczytanych", value: "\(data.readVolumes)", systemImage: "checkmark.circle.fill", accentColor: Color.mtAccent, expands: true)
             StatCardView(
                 title: "średnia cena tomu",
                 value: data.averageVolumePrice.formatted(.number.precision(.fractionLength(2)).locale(locale)),
@@ -79,7 +79,7 @@ struct DashboardView: View {
                 title: "postęp",
                 value: data.readPercent.formatted(.number.precision(.fractionLength(1)).locale(locale)) + "%",
                 systemImage: "circle.dashed.inset.filled",
-                accentColor: .green,
+                accentColor: Color.mtAccent,
                 expands: true
             )
         }
@@ -164,10 +164,10 @@ struct DashboardView: View {
                                 HStack(spacing: 8) {
                                     Text("\(index + 1)")
                                         .font(.caption.weight(.bold).monospacedDigit())
-                                        .foregroundStyle(index == 0 ? Color.black.opacity(0.85) : .secondary)
+                                        .foregroundStyle(index == 0 ? Color.mtOnAccent : .secondary)
                                         .frame(width: 20, height: 20)
                                         .background(
-                                            Circle().fill(index == 0 ? Color.green : Color.white.opacity(0.08))
+                                            Circle().fill(index == 0 ? Color.mtAccent : Color.mtInk.opacity(0.08))
                                         )
                                     Text(item.title)
                                         .font(.subheadline.weight(.medium))
@@ -180,11 +180,11 @@ struct DashboardView: View {
                                 }
                                 GeometryReader { geo in
                                     Capsule()
-                                        .fill(Color.green.opacity(index == 0 ? 0.9 : 0.45))
+                                        .fill(Color.mtAccent.opacity(index == 0 ? 0.9 : 0.45))
                                         .frame(width: max(4, geo.size.width * item.amount / maxAmount))
                                 }
                                 .frame(height: 4)
-                                .background(Capsule().fill(Color.white.opacity(0.06)))
+                                .background(Capsule().fill(Color.mtInk.opacity(0.06)))
                             }
                         }
                     }
@@ -208,7 +208,7 @@ struct DashboardView: View {
                             x: .value("Kwota", item.amount),
                             y: .value("Manga", item.title)
                         )
-                        .foregroundStyle(Color.green.gradient)
+                        .foregroundStyle(Color.mtAccent.gradient)
                         .cornerRadius(4)
                         .annotation(position: .trailing, spacing: 6) {
                             Text(item.amount, format: .number.precision(.fractionLength(0)))
@@ -254,7 +254,7 @@ struct DashboardView: View {
                     .chartXScale(domain: 0 ... 100)
                     .chartXAxis {
                         AxisMarks(values: [0, 25, 50, 75, 100]) { value in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
+                            AxisGridLine().foregroundStyle(Color.mtInk.opacity(0.08))
                             AxisValueLabel {
                                 if let v = value.as(Int.self) {
                                     Text("\(v)%").font(.caption2).foregroundStyle(.secondary)
@@ -291,7 +291,7 @@ struct DashboardView: View {
                         .interpolationMethod(.catmullRom)
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.green.opacity(0.35), Color.green.opacity(0.02)],
+                                colors: [Color.mtAccent.opacity(0.35), Color.mtAccent.opacity(0.02)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -302,19 +302,19 @@ struct DashboardView: View {
                             y: .value("Kupione tomy", item.count)
                         )
                         .interpolationMethod(.catmullRom)
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Color.mtAccent)
                         .lineStyle(StrokeStyle(lineWidth: 2))
 
                         PointMark(
                             x: .value("Miesiąc", item.month, unit: .month),
                             y: .value("Kupione tomy", item.count)
                         )
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Color.mtAccent)
                         .symbolSize(30)
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                            AxisGridLine().foregroundStyle(Color.mtInk.opacity(0.06))
                             AxisValueLabel(format: .dateTime.month(.abbreviated), centered: true)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -322,7 +322,7 @@ struct DashboardView: View {
                     }
                     .chartYAxis {
                         AxisMarks(position: .leading) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
+                            AxisGridLine().foregroundStyle(Color.mtInk.opacity(0.08))
                             AxisValueLabel()
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -564,10 +564,10 @@ private struct ReadingActivityCard: View {
                                 Spacer()
                                 Text("\(selectedReadDay.count)")
                                     .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color.green)
+                                    .foregroundStyle(Color.mtAccent)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 2)
-                                    .background(Color.green.opacity(0.16), in: Capsule())
+                                    .background(Color.mtAccent.opacity(0.16), in: Capsule())
                             }
                             ForEach(selectedReadDay.items, id: \.self) { item in
                                 Label(item, systemImage: "book.closed")
@@ -579,7 +579,7 @@ private struct ReadingActivityCard: View {
                         .padding(12)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(Color.white.opacity(0.04))
+                                .fill(Color.mtInk.opacity(0.04))
                         )
                     } else {
                         emptyNote("Wybierz dzień, aby zobaczyć co przeczytałeś.")
@@ -632,7 +632,7 @@ private struct MonthlySpendingCard: View {
 
                         if let hoveredPurchase {
                             RuleMark(x: .value("Miesiąc", hoveredPurchase.month))
-                                .foregroundStyle(Color.white.opacity(0.25))
+                                .foregroundStyle(Color.mtInk.opacity(0.25))
                                 .annotation(position: .top, spacing: 8) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(hoveredPurchase.month.formatted(.dateTime.month(.wide).year().locale(locale)))
@@ -646,18 +646,18 @@ private struct MonthlySpendingCard: View {
                                     .padding(.vertical, 6)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                            .fill(Color(red: 0.1, green: 0.11, blue: 0.12))
+                                            .fill(Color.mtRaised)
                                     )
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                                            .stroke(Color.mtInk.opacity(0.12), lineWidth: 1)
                                     )
                                 }
                         }
                     }
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .month)) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                            AxisGridLine().foregroundStyle(Color.mtInk.opacity(0.06))
                             AxisValueLabel(format: .dateTime.month(.abbreviated), centered: true)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -665,7 +665,7 @@ private struct MonthlySpendingCard: View {
                     }
                     .chartYAxis {
                         AxisMarks(position: .leading) { _ in
-                            AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
+                            AxisGridLine().foregroundStyle(Color.mtInk.opacity(0.08))
                             AxisValueLabel()
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
@@ -808,7 +808,7 @@ private struct ReadHeatmapView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .stroke(
-                            selectedDay?.date == day ? .white.opacity(0.7) : .clear,
+                            selectedDay?.date == day ? Color.mtInk.opacity(0.7) : .clear,
                             lineWidth: 1
                         )
                 )
@@ -821,15 +821,15 @@ private struct ReadHeatmapView: View {
     private func color(for count: Int) -> Color {
         switch count {
         case 0:
-            return .white.opacity(0.06)
+            return Color.mtInk.opacity(0.06)
         case 1:
-            return .green.opacity(0.28)
+            return Color.mtAccent.opacity(0.28)
         case 2:
-            return .green.opacity(0.45)
+            return Color.mtAccent.opacity(0.45)
         case 3:
-            return .green.opacity(0.62)
+            return Color.mtAccent.opacity(0.62)
         default:
-            return .green.opacity(0.82)
+            return Color.mtAccent.opacity(0.82)
         }
     }
 }

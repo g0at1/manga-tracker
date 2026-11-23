@@ -148,7 +148,7 @@ struct RecommendationsSheetView: View {
                     BannerImageView(url: bannerURL, size: proxy.size)
                 } else {
                     RadialGradient(
-                        colors: [Color.green.opacity(0.22), .clear],
+                        colors: [Color.mtAccent.opacity(0.22), .clear],
                         center: .topLeading,
                         startRadius: 0,
                         endRadius: 700
@@ -158,15 +158,15 @@ struct RecommendationsSheetView: View {
                 // Fade into the page on the left and at the bottom.
                 LinearGradient(
                     colors: [
-                        Color(red: 0.055, green: 0.06, blue: 0.07),
-                        Color(red: 0.055, green: 0.06, blue: 0.07).opacity(0.6),
+                        Color.mtBase,
+                        Color.mtBase.opacity(0.6),
                         .clear,
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
                 LinearGradient(
-                    colors: [.clear, Color(red: 0.055, green: 0.06, blue: 0.07)],
+                    colors: [.clear, Color.mtBase],
                     startPoint: UnitPoint(x: 0.5, y: 0.4),
                     endPoint: .bottom
                 )
@@ -256,11 +256,11 @@ private struct RecommendationCard: View {
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .fill(Color.white.opacity(isHovered ? 0.08 : 0.04))
+                .fill(Color.mtInk.opacity(isHovered ? 0.08 : 0.04))
         )
         .overlay(
             RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .stroke(Color.white.opacity(isHovered ? 0.18 : 0.07), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(isHovered ? 0.18 : 0.07), lineWidth: 1)
         )
         .shadow(
             color: .black.opacity(isHovered ? 0.35 : 0),
@@ -279,7 +279,7 @@ private struct RecommendationCard: View {
         if isInLibrary {
             Label("W bibliotece", systemImage: "checkmark.circle.fill")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
                 .frame(maxWidth: .infinity, minHeight: 28)
         } else {
             Button {
@@ -331,10 +331,10 @@ private struct RecommendationCard: View {
                 if let score = recommendation.averageScore {
                     Label("\(score)%", systemImage: "star.fill")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(Color.black.opacity(0.85))
+                        .foregroundStyle(Color.mtOnAccent)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.green, in: Capsule())
+                        .background(Color.mtAccent, in: Capsule())
                         .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
                         .padding(8)
                 }
@@ -342,7 +342,7 @@ private struct RecommendationCard: View {
             .overlay(alignment: .topTrailing) {
                 VStack(alignment: .trailing, spacing: 6) {
                     if isInLibrary {
-                        badge(Text("W bibliotece"), systemImage: "checkmark", color: .green)
+                        badge(Text("W bibliotece"), systemImage: "checkmark", color: Color.mtAccent)
                     }
                     if let formatLabel {
                         badge(Text(verbatim: formatLabel), color: .gray)

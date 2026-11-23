@@ -116,7 +116,7 @@ struct SyncSettingsCard: View {
 
             statusRow
 
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Color.mtInk.opacity(0.06))
 
             HStack(spacing: 8) {
                 SubtleButton(title: "Wyślij całą bibliotekę", systemImage: "icloud.and.arrow.up") {

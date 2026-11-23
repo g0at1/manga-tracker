@@ -55,8 +55,8 @@ struct DetailStatsView: View {
     @ViewBuilder
     private func countTiles(_ stats: MangaVolumeStats) -> some View {
         StatCardView(title: "tomów", value: "\(stats.total)", systemImage: "books.vertical.fill", accentColor: .blue)
-        StatCardView(title: "kupionych", value: "\(stats.owned)", systemImage: "cart.fill", accentColor: .green)
-        StatCardView(title: "przeczytanych", value: "\(stats.read)", systemImage: "checkmark.circle.fill", accentColor: .green)
+        StatCardView(title: "kupionych", value: "\(stats.owned)", systemImage: "cart.fill", accentColor: Color.mtAccent)
+        StatCardView(title: "przeczytanych", value: "\(stats.read)", systemImage: "checkmark.circle.fill", accentColor: Color.mtAccent)
     }
 
     @ViewBuilder
@@ -109,11 +109,11 @@ struct DetailStatsView: View {
         .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.mtInk.opacity(0.06))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.08), lineWidth: 1)
         )
     }
 
@@ -135,11 +135,11 @@ struct DetailStatsView: View {
 
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(Color.mtInk.opacity(0.08))
                             Capsule()
-                                .fill(Color.green)
+                                .fill(Color.mtAccent)
                                 .frame(width: max(0, geo.size.width * completion))
-                                .shadow(color: .green.opacity(0.5), radius: 6)
+                                .shadow(color: Color.mtAccent.opacity(0.5), radius: 6)
                         }
                     }
                     .frame(height: 8)
@@ -148,7 +148,7 @@ struct DetailStatsView: View {
 
                 Divider()
                     .frame(height: 36)
-                    .overlay(Color.white.opacity(0.08))
+                    .overlay(Color.mtInk.opacity(0.08))
 
                 nextStepView(nextStep(stats))
                     .frame(minWidth: 300, alignment: .trailing)
@@ -209,7 +209,7 @@ struct DetailStatsView: View {
         case .allRead:
             Label("Wszystkie tomy przeczytane", systemImage: "checkmark.seal.fill")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
 
         case .noVolumes:
             Text("Dodaj tomy w panelu po prawej")

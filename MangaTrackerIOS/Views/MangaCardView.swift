@@ -40,7 +40,7 @@ struct MangaCardView: View {
         } else if stats.allRead {
             Label("Przeczytane \(stats.total)", systemImage: "checkmark")
                 .labelStyle(.titleAndIcon)
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
         } else {
             Text("\(stats.read) z \(stats.total) · \(Int(stats.readPercent.rounded()))%")
                 .foregroundStyle(.secondary)
@@ -72,7 +72,7 @@ struct MangaCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                    .stroke(Color.mtInk.opacity(0.1), lineWidth: 1)
             )
             .overlay(alignment: .topLeading) {
                 if manga.isFavorite ?? false {
@@ -83,7 +83,7 @@ struct MangaCardView: View {
             .overlay(alignment: .topTrailing) {
                 VStack(spacing: 4) {
                     if stats.allRead {
-                        CoverMark(systemImage: "checkmark", tint: .green, filled: true)
+                        CoverMark(systemImage: "checkmark", tint: Color.mtAccent, filled: true)
                     }
                     if manga.isSold ?? false {
                         CoverMark(systemImage: "tag.fill", tint: .red)
@@ -109,7 +109,7 @@ struct CoverMark: View {
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(filled ? Color.black.opacity(0.85) : tint)
+            .foregroundStyle(filled ? Color.mtOnAccent : tint)
             .frame(width: 22, height: 22)
             // A flat fill rather than a material: a blur per card has to be
             // re-sampled every frame while scrolling.

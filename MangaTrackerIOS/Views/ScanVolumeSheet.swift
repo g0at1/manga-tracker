@@ -100,7 +100,7 @@ struct ScanVolumeSheet: View {
                 if let lastSaved {
                     HStack {
                         Label(lastSaved.message, systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Color.mtAccent)
                         Spacer()
                         Button("Otwórz") { open(lastSaved.manga) }
                             .buttonStyle(.bordered)

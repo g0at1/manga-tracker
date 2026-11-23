@@ -32,7 +32,7 @@ struct MangaGridCardView: View {
                     if stats.allRead {
                         Label("\(stats.total)", systemImage: "checkmark.circle.fill")
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.green)
+                            .foregroundStyle(Color.mtAccent)
                     } else {
                         Text("\(stats.read)/\(stats.total)")
                             .font(.caption.weight(.semibold))
@@ -58,12 +58,12 @@ struct MangaGridCardView: View {
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-                .fill(Color.white.opacity(showsHover ? 0.08 : 0.04))
+                .fill(Color.mtInk.opacity(showsHover ? 0.08 : 0.04))
         )
         .overlay(
             RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                 .stroke(
-                    Color.white.opacity(showsHover ? 0.18 : 0.07),
+                    Color.mtInk.opacity(showsHover ? 0.18 : 0.07),
                     lineWidth: 1
                 )
         )

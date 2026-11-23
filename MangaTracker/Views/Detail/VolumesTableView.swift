@@ -178,7 +178,7 @@ struct VolumesTableView: View {
                     if !selectedVolumeIDs.isEmpty {
                         bulkSelectionBar
                     }
-                    Divider().overlay(Color.white.opacity(0.06))
+                    Divider().overlay(Color.mtInk.opacity(0.06))
                     ContentUnavailableView(
                         filterMode == .all ? "Brak tomów" : "Nic do pokazania",
                         systemImage: "books.vertical",
@@ -313,7 +313,7 @@ struct VolumesTableView: View {
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.secondary)
                     .frame(width: 28, height: 28)
-                    .background(Color.white.opacity(0.06), in: Circle())
+                    .background(Color.mtInk.opacity(0.06), in: Circle())
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -324,7 +324,7 @@ struct VolumesTableView: View {
 
     private func columnHeader(allDisplayedSelected: Bool, dateFields: [DateField]) -> some View {
         VStack(spacing: 0) {
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Color.mtInk.opacity(0.06))
             HStack(spacing: Column.spacing) {
                 SelectionCheckbox(
                     isOn: allDisplayedSelected,
@@ -357,12 +357,12 @@ struct VolumesTableView: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, Column.rowPadding)
             .padding(.vertical, 8)
-            Divider().overlay(Color.white.opacity(0.08))
+            Divider().overlay(Color.mtInk.opacity(0.08))
         }
     }
 
     /// Opaque, since the pinned header has rows scrolling under it.
-    private static let headerBackground = Color(red: 0.075, green: 0.08, blue: 0.09)
+    private static let headerBackground = Color.mtElevated
 
     // MARK: - Bulk selection
 
@@ -380,7 +380,7 @@ struct VolumesTableView: View {
         HStack(spacing: 8) {
             Text("Zaznaczono: \(selectedVolumeIDs.count)")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color.mtAccent)
                 .fixedSize()
 
             Button("Odznacz") { selectedVolumeIDs.removeAll() }
@@ -399,7 +399,7 @@ struct VolumesTableView: View {
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
-        .background(Color.green.opacity(0.07))
+        .background(Color.mtAccent.opacity(0.07))
     }
 
     private func bulkActions(_ density: BulkBarDensity) -> some View {
@@ -434,7 +434,7 @@ struct VolumesTableView: View {
                     .padding(.vertical, 7)
                     .background(
                         RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(Color.white.opacity(0.06))
+                            .fill(Color.mtInk.opacity(0.06))
                     )
             }
             .menuStyle(.borderlessButton)
@@ -939,18 +939,18 @@ private struct VolumeRow: View {
 
     private var rowBackground: Color {
         if isSelected {
-            return .green.opacity(0.12)
+            return Color.mtAccent.opacity(0.12)
         }
         if showsHover {
-            return .white.opacity(0.05)
+            return Color.mtInk.opacity(0.05)
         }
         if isRead {
-            return .green.opacity(isAlternate ? 0.05 : 0.03)
+            return Color.mtAccent.opacity(isAlternate ? 0.05 : 0.03)
         }
         if volume.isOnItsWay {
             return .orange.opacity(isAlternate ? 0.05 : 0.03)
         }
-        return .white.opacity(isAlternate ? 0.025 : 0)
+        return Color.mtInk.opacity(isAlternate ? 0.025 : 0)
     }
 
     /// Its price is known once it's ordered, even though it only counts
@@ -991,11 +991,11 @@ private struct VolumeRow: View {
         .padding(.vertical, 5)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.white.opacity(hasPrice ? 0.06 : 0.02))
+                .fill(Color.mtInk.opacity(hasPrice ? 0.06 : 0.02))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.08), lineWidth: 1)
         )
         .opacity(hasPrice ? 1 : 0.45)
         .disabled(!hasPrice)
@@ -1125,12 +1125,12 @@ private struct VolumePartRow: View {
 
     private var rowBackground: Color {
         if showsHover {
-            return .white.opacity(0.05)
+            return Color.mtInk.opacity(0.05)
         }
         if part.read {
-            return .green.opacity(isAlternate ? 0.05 : 0.03)
+            return Color.mtAccent.opacity(isAlternate ? 0.05 : 0.03)
         }
-        return .white.opacity(isAlternate ? 0.025 : 0)
+        return Color.mtInk.opacity(isAlternate ? 0.025 : 0)
     }
 }
 
@@ -1232,7 +1232,7 @@ private struct MenuStandIn: View {
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(.secondary)
             .frame(width: VolumesTableView.Column.menu, height: 26)
-            .background(Color.white.opacity(isHovered ? 0.08 : 0), in: Circle())
+            .background(Color.mtInk.opacity(isHovered ? 0.08 : 0), in: Circle())
     }
 }
 
@@ -1242,7 +1242,7 @@ private struct StatusChip: View {
     let isActive: Bool
     /// Small trailing note, e.g. how many parts are read.
     var detail: String? = nil
-    var tint: Color = .green
+    var tint: Color = .mtAccent
     /// Overrides the generic "click to mark / undo" tooltip.
     var help: LocalizedStringKey? = nil
     let action: () -> Void
@@ -1258,15 +1258,15 @@ private struct StatusChip: View {
                     Text(detail)
                         .font(.caption2.weight(.bold))
                         .monospacedDigit()
-                        .foregroundStyle(Color.green)
+                        .foregroundStyle(Color.mtAccent)
                 }
             }
             .font(.caption.weight(.bold))
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .foregroundStyle(isActive ? Color.black.opacity(0.85) : .secondary)
-            .background(isActive ? tint : Color.white.opacity(0.06), in: Capsule())
-            .overlay(Capsule().stroke(isActive ? Color.clear : Color.white.opacity(0.08), lineWidth: 1))
+            .foregroundStyle(isActive ? Color.mtOnAccent : .secondary)
+            .background(isActive ? tint : Color.mtInk.opacity(0.06), in: Capsule())
+            .overlay(Capsule().stroke(isActive ? Color.clear : Color.mtInk.opacity(0.08), lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -1283,7 +1283,7 @@ private struct SelectionCheckbox: View {
         Button(action: action) {
             Image(systemName: isOn ? "checkmark.square.fill" : (isMixed ? "minus.square.fill" : "square"))
                 .font(.system(size: 15))
-                .foregroundStyle(isOn || isMixed ? Color.green : Color.secondary)
+                .foregroundStyle(isOn || isMixed ? Color.mtAccent : Color.secondary)
                 .frame(width: 24, height: 24)
                 .contentShape(Rectangle())
         }

@@ -24,7 +24,7 @@ struct LibraryBreadcrumbView: View {
                 .padding(.vertical, 5)
                 .background(
                     Capsule()
-                        .fill(Color.white.opacity(isHovered ? 0.10 : 0))
+                        .fill(Color.mtInk.opacity(isHovered ? 0.10 : 0))
                 )
                 .contentShape(Capsule())
             }
@@ -49,11 +49,11 @@ struct LibraryBreadcrumbView: View {
         .padding(.vertical, 3)
         .background(
             Capsule()
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.mtInk.opacity(0.06))
         )
         .overlay(
             Capsule()
-                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.12), lineWidth: 1)
         )
         .fixedSize()
     }

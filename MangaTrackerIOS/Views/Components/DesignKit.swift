@@ -8,7 +8,7 @@ enum MT {
     static let cardRadius: CGFloat = 16
     /// The app background's base colour; used where a surface has to be
     /// opaque (a pinned header) without a blur to re-sample while scrolling.
-    static let base = Color(red: 0.055, green: 0.06, blue: 0.07)
+    static let base = Color.mtBase
 }
 
 extension View {
@@ -19,11 +19,11 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: MT.cardRadius, style: .continuous)
-                    .fill(tint.map { $0.opacity(0.08) } ?? Color.white.opacity(0.05))
+                    .fill(tint.map { $0.opacity(0.08) } ?? Color.mtCard)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: MT.cardRadius, style: .continuous)
-                    .stroke(tint.map { $0.opacity(0.22) } ?? Color.white.opacity(0.07), lineWidth: 1)
+                    .stroke(tint.map { $0.opacity(0.22) } ?? Color.mtCardStroke, lineWidth: 1)
             )
     }
 }
@@ -55,13 +55,13 @@ struct ProgressRing<Label: View>: View {
     /// 0 to 1.
     let fraction: Double
     var lineWidth: CGFloat = 6
-    var tint: Color = .green
+    var tint: Color = .mtAccent
     @ViewBuilder var label: Label
 
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.white.opacity(0.08), lineWidth: lineWidth)
+                .stroke(Color.mtInk.opacity(0.08), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: min(max(fraction, 0), 1))
                 .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -115,7 +115,7 @@ struct RoundToggleButton: View {
     let systemImage: String
     let accessibilityTitle: LocalizedStringKey
     let isOn: Bool
-    var tint: Color = .green
+    var tint: Color = .mtAccent
     /// Replaces the icon (e.g. "2/3" parts read) when set.
     var text: String? = nil
     /// A tinted wash instead of a solid fill when on, for the state that is
@@ -127,9 +127,9 @@ struct RoundToggleButton: View {
         Button(action: action) {
             ZStack {
                 Circle()
-                    .fill(isOn ? tint.opacity(isSoft ? 0.2 : 1) : Color.white.opacity(0.06))
+                    .fill(isOn ? tint.opacity(isSoft ? 0.2 : 1) : Color.mtInk.opacity(0.06))
                 Circle()
-                    .stroke(isOn ? Color.clear : Color.white.opacity(0.1), lineWidth: 1)
+                    .stroke(isOn ? Color.clear : Color.mtInk.opacity(0.1), lineWidth: 1)
                 if let text {
                     Text(text)
                         .font(.system(size: 11, weight: .bold, design: .rounded))
@@ -138,7 +138,7 @@ struct RoundToggleButton: View {
                 } else {
                     Image(systemName: systemImage)
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(isOn ? (isSoft ? tint : Color.black.opacity(0.85)) : Color.secondary)
+                        .foregroundStyle(isOn ? (isSoft ? tint : Color.mtOnAccent) : Color.secondary)
                 }
             }
             .frame(width: 36, height: 36)

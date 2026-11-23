@@ -26,19 +26,19 @@ struct FilterChip: View {
                         .padding(.vertical, 1)
                         .background(
                             Capsule().fill(
-                                isSelected ? Color.black.opacity(0.25) : Color.white.opacity(0.08)
+                                isSelected ? Color.black.opacity(0.25) : Color.mtInk.opacity(0.08)
                             )
                         )
                 }
             }
-            .foregroundStyle(isSelected ? Color.black.opacity(0.85) : .secondary)
+            .foregroundStyle(isSelected ? Color.mtOnAccent : .secondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .background(
                 Capsule().fill(
                     isSelected
-                        ? Color.green
-                        : Color.white.opacity(isHovered ? 0.1 : 0.05)
+                        ? Color.mtAccent
+                        : Color.mtInk.opacity(isHovered ? 0.1 : 0.05)
                 )
             )
             .contentShape(Capsule())

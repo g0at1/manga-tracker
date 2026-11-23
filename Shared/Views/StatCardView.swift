@@ -5,7 +5,7 @@ struct StatCardView: View {
     let title: LocalizedStringKey
     let value: String
     let systemImage: String
-    var accentColor: Color = .green
+    var accentColor: Color = .mtAccent
     var unit: String? = nil
     /// Fill the available width (grid cells) instead of hugging the content.
     var expands = false
@@ -51,11 +51,11 @@ struct StatCardView: View {
         .fixedSize(horizontal: !expands, vertical: false)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.white.opacity(0.06))
+                .fill(Color.mtInk.opacity(0.06))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                .stroke(Color.mtInk.opacity(0.08), lineWidth: 1)
         )
     }
 }
