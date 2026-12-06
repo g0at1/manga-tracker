@@ -41,7 +41,6 @@ struct MangaTrackerApp: App {
                 .localized(language)
                 .environment(syncEngine)
                 .onAppear {
-                    WindowManager.maximizeMainWindow()
                     syncEngine.start()
                     appDelegate.syncEngine = syncEngine
                 }
@@ -53,6 +52,14 @@ struct MangaTrackerApp: App {
                 }
         }
         .windowToolbarStyle(.unifiedCompact(showsTitle: false))
+        // Opens filling the screen's usable area, sized before it's shown.
+        // Resizing it from `onAppear` instead drew it small for a frame
+        // first. Restoring the last frame is off, as it would override this.
+        .defaultWindowPlacement { _, context in
+            let visible = context.defaultDisplay.visibleRect
+            return WindowPlacement(visible.origin, size: visible.size)
+        }
+        .restorationBehavior(.disabled)
         .modelContainer(container)
 
         WindowGroup("Nadchodzące", id: "upcoming") {

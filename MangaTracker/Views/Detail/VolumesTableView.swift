@@ -116,19 +116,29 @@ struct VolumesTableView: View {
         }
     }
 
-    private func count(for mode: FilterMode) -> Int {
-        switch mode {
-        case .all: manga.volumes.count
-        case .missing: manga.volumes.filter { !$0.owned && !$0.isOnItsWay }.count
-        case .onTheirWay: manga.volumes.filter(\.isOnItsWay).count
-        case .unread: manga.volumes.filter { !($0.read ?? false) }.count
+    /// Volumes per filter, from one walk over the series instead of one
+    /// per chip.
+    private var filterCounts: [FilterMode: Int] {
+        var counts: [FilterMode: Int] = [:]
+        for volume in manga.volumes {
+            counts[.all, default: 0] += 1
+            let isOnItsWay = volume.isOnItsWay
+            if isOnItsWay {
+                counts[.onTheirWay, default: 0] += 1
+            } else if !volume.owned {
+                counts[.missing, default: 0] += 1
+            }
+            if !(volume.read ?? false) {
+                counts[.unread, default: 0] += 1
+            }
         }
+        return counts
     }
 
     /// "W drodze" only earns a chip while something is ordered (or it's the
     /// filter in use, so it doesn't vanish from under the selection).
-    private var filterModes: [FilterMode] {
-        FilterMode.allCases.filter { $0 != .onTheirWay || filterMode == $0 || count(for: $0) > 0 }
+    private func filterModes(_ counts: [FilterMode: Int]) -> [FilterMode] {
+        FilterMode.allCases.filter { $0 != .onTheirWay || filterMode == $0 || counts[$0, default: 0] > 0 }
     }
 
     /// The cover column only appears once there's something to put in it,
@@ -167,10 +177,11 @@ struct VolumesTableView: View {
         // Read once here: rows are built lazily while scrolling, and each
         // reading `showsCovers` itself would walk every volume again.
         let showsCovers = showsCovers
+        let filterCounts = filterCounts
 
         DetailCard(padding: 0) {
             VStack(spacing: 0) {
-                toolbar
+                toolbar(counts: filterCounts)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 14)
 
@@ -218,6 +229,7 @@ struct VolumesTableView: View {
                                         onJoinParts: { volume.setPartCount(1) },
                                         onDelete: { deleteVolume(volume) }
                                     )
+                                    .equatable()
                                     ForEach(volume.sortedParts, id: \.persistentModelID) { part in
                                         VolumePartRow(
                                             part: part,
@@ -228,6 +240,7 @@ struct VolumesTableView: View {
                                             onToggleRead: { volume.markPart(part, read: !part.read) },
                                             onEditReadDate: { editingDateTarget = .partRead(part) }
                                         )
+                                        .equatable()
                                     }
                                 }
                             }
@@ -275,20 +288,20 @@ struct VolumesTableView: View {
 
     // MARK: - Toolbar
 
-    private var toolbar: some View {
+    private func toolbar(counts: [FilterMode: Int]) -> some View {
         HStack(spacing: 10) {
             Text("Tomy")
                 .font(.headline)
 
-            ForEach(filterModes) { mode in
-                FilterChip(title: mode.label, count: count(for: mode), isSelected: filterMode == mode) {
+            ForEach(filterModes(counts)) { mode in
+                FilterChip(title: mode.label, count: counts[mode, default: 0], isSelected: filterMode == mode) {
                     filterMode = mode
                 }
             }
 
             Spacer(minLength: 8)
 
-            let onTheirWay = count(for: .onTheirWay)
+            let onTheirWay = counts[.onTheirWay, default: 0]
             if onTheirWay > 0 {
                 SubtleButton(title: "Dostarczone (\(onTheirWay))", systemImage: "shippingbox", tint: .orange) {
                     markOrderDelivered()
@@ -801,7 +814,12 @@ private enum DateField: CaseIterable {
     case purchase, read, release
 }
 
-private struct VolumeRow: View {
+/// Equatable on what it's handed, closures aside: the table rebuilds them on
+/// every update (any volume changing re-counts the filters), and closures
+/// never compare equal, so without this every row on screen re-rendered on
+/// each click. A row still updates when its own volume changes, through
+/// observation.
+private struct VolumeRow: View, Equatable {
     let volume: Volume
     let isSelected: Bool
     let isAlternate: Bool
@@ -819,12 +837,22 @@ private struct VolumeRow: View {
     @State private var isHovered = false
     /// Set on the first hover and kept: the price field and the menu are
     /// AppKit controls, too heavy to build for every row that scrolls in,
-    /// so a row draws plain stand-ins until the pointer rests on it.
+    /// so a row draws plain stand-ins until the pointer rests on it. Its
+    /// tooltips wait for it too: each one tracks the pointer, and a row
+    /// has half a dozen.
     @State private var isActivated = false
     @FocusState private var isPriceFocused: Bool
     @Environment(\.scrollActivity) private var scrollActivity
 
     private typealias Column = VolumesTableView.Column
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.volume === rhs.volume
+            && lhs.isSelected == rhs.isSelected
+            && lhs.isAlternate == rhs.isAlternate
+            && lhs.showsCover == rhs.showsCover
+            && lhs.dateFields == rhs.dateFields
+    }
 
     /// Rows sliding under a still pointer mid-scroll don't count: lighting
     /// each up, and building its controls, is what made scrolling stutter.
@@ -869,12 +897,20 @@ private struct VolumeRow: View {
                         isActive: true,
                         tint: .orange,
                         help: "Kliknij, gdy dotrze — tom zostanie oznaczony jako kupiony",
+                        showsTooltip: isActivated,
                         action: onToggleOwned
                     )
                 } else {
-                    StatusChip(title: "Kupiony", icon: "cart.fill", isActive: volume.owned, action: onToggleOwned)
+                    StatusChip(title: "Kupiony", icon: "cart.fill", isActive: volume.owned, showsTooltip: isActivated, action: onToggleOwned)
                 }
-                StatusChip(title: "Przeczytany", icon: "checkmark.circle.fill", isActive: isRead, detail: partsProgress, action: onToggleRead)
+                StatusChip(
+                    title: "Przeczytany",
+                    icon: "checkmark.circle.fill",
+                    isActive: isRead,
+                    detail: partsProgress,
+                    showsTooltip: isActivated,
+                    action: onToggleRead
+                )
             }
             .frame(width: Column.status, alignment: .leading)
 
@@ -999,7 +1035,7 @@ private struct VolumeRow: View {
         )
         .opacity(hasPrice ? 1 : 0.45)
         .disabled(!hasPrice)
-        .tooltip(hasPrice ? "Cena tomu" : "Oznacz tom jako kupiony, aby wpisać cenę")
+        .tooltip(hasPrice ? "Cena tomu" : "Oznacz tom jako kupiony, aby wpisać cenę", attached: isActivated)
     }
 
     private func dateCell(icon: String, date: Date?, help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -1019,13 +1055,14 @@ private struct VolumeRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .tooltip(help)
+        .tooltip(help, attached: isActivated)
     }
 }
 
 /// One part of a split volume, under its volume's row: index, read toggle
 /// and read date, in the columns of the row above.
-private struct VolumePartRow: View {
+/// Equatable for the same reason as `VolumeRow`.
+private struct VolumePartRow: View, Equatable {
     let part: VolumePart
     let partCount: Int
     let isAlternate: Bool
@@ -1046,6 +1083,14 @@ private struct VolumePartRow: View {
 
     private typealias Column = VolumesTableView.Column
 
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.part === rhs.part
+            && lhs.partCount == rhs.partCount
+            && lhs.isAlternate == rhs.isAlternate
+            && lhs.showsCover == rhs.showsCover
+            && lhs.dateFields == rhs.dateFields
+    }
+
     var body: some View {
         HStack(spacing: Column.spacing) {
             Color.clear.frame(width: Column.checkbox, height: 1)
@@ -1065,7 +1110,7 @@ private struct VolumePartRow: View {
             }
             .frame(width: Column.number, alignment: .leading)
 
-            StatusChip(title: "Przeczytana", icon: "checkmark.circle.fill", isActive: part.read, action: onToggleRead)
+            StatusChip(title: "Przeczytana", icon: "checkmark.circle.fill", isActive: part.read, showsTooltip: isActivated, action: onToggleRead)
                 .frame(width: Column.status, alignment: .leading)
 
             Color.clear.frame(width: Column.price, height: 1)
@@ -1120,7 +1165,7 @@ private struct VolumePartRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .tooltip("Data przeczytania")
+        .tooltip("Data przeczytania", attached: isActivated)
     }
 
     private var rowBackground: Color {
@@ -1245,6 +1290,8 @@ private struct StatusChip: View {
     var tint: Color = .mtAccent
     /// Overrides the generic "click to mark / undo" tooltip.
     var help: LocalizedStringKey? = nil
+    /// Off until the row is first hovered; see `tooltip(_:attached:)`.
+    var showsTooltip = true
     let action: () -> Void
 
     var body: some View {
@@ -1270,7 +1317,7 @@ private struct StatusChip: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .tooltip(help ?? (isActive ? "Kliknij, aby cofnąć" : "Kliknij, aby oznaczyć"))
+        .tooltip(help ?? (isActive ? "Kliknij, aby cofnąć" : "Kliknij, aby oznaczyć"), attached: showsTooltip)
     }
 }
 

@@ -79,76 +79,84 @@ struct ContentView: View {
 
     var body: some View {
         // One walk over every series' volumes per update, shared by the
-        // sidebar counts, the filter and every card in the grid.
-        let statsByID = mangas.volumeStatsByID
-        let categoryCounts = categoryCounts(statsByID)
+        // sidebar counts, the filter and every card in the grid. Only while
+        // the library is showing: with a series open the walk happens in the
+        // sidebar's own scope instead, so marking a volume there re-counts
+        // the sidebar rather than re-rendering this whole view.
+        let statsByID: MangaStatsByID? = selectedManga == nil ? mangas.volumeStatsByID : nil
+        let categoryCounts = statsByID.map { categoryCounts($0) }
 
         ZStack {
             NavigationSplitView {
-                NavigationSidebarView(
-                    categoryCounts: categoryCounts,
-                    category: category,
-                    toastService: toastService,
-                    onGoHome: goHome,
-                    onOpenStatistics: {
-                        NSApp.keyWindow?.makeFirstResponder(nil)
-                        openWindow(id: "dashboard")
-                    },
-                    onOpenUpcoming: {
-                        NSApp.keyWindow?.makeFirstResponder(nil)
-                        openWindow(id: "upcoming")
-                    },
-                    onOpenShelf: {
-                        NSApp.keyWindow?.makeFirstResponder(nil)
-                        openWindow(id: "shelf")
-                    },
-                    onOpenSettings: {
-                        NSApp.keyWindow?.makeFirstResponder(nil)
-                        isShowingSettings = true
-                    }
-                )
+                ObservationScope {
+                    NavigationSidebarView(
+                        categoryCounts: categoryCounts ?? self.categoryCounts(mangas.volumeStatsByID),
+                        category: category,
+                        toastService: toastService,
+                        onGoHome: goHome,
+                        onOpenStatistics: {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            openWindow(id: "dashboard")
+                        },
+                        onOpenUpcoming: {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            openWindow(id: "upcoming")
+                        },
+                        onOpenShelf: {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            openWindow(id: "shelf")
+                        },
+                        onOpenSettings: {
+                            NSApp.keyWindow?.makeFirstResponder(nil)
+                            isShowingSettings = true
+                        }
+                    )
+                }
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220, max: 260)
             } detail: {
-                ZStack {
-                    if let selectedManga {
-                        MangaDetailView(manga: selectedManga)
-                            .id(selectedManga.persistentModelID)
-                            .transition(
-                                .opacity.combined(with: .offset(x: 28))
+                // Fills the column without being measured; see `FillingLayout`.
+                FillingLayout {
+                    ZStack {
+                        if let selectedManga {
+                            MangaDetailView(manga: selectedManga)
+                                .id(selectedManga.persistentModelID)
+                                .transition(
+                                    .opacity.combined(with: .offset(x: 28))
+                                )
+                        } else if let statsByID, let categoryCounts {
+                            LibraryView(
+                                allMangas: mangas,
+                                filteredMangas: filteredMangas(statsByID),
+                                volumeStats: statsByID,
+                                categoryCounts: categoryCounts,
+                                selectedManga: $selectedManga,
+                                category: category,
+                                searchText: $searchText,
+                                draggedManga: $draggedManga,
+                                sortOptionRaw: $sortOptionRaw,
+                                sortAscending: $sortAscending,
+                                hideSpinOffs: $hideSpinOffs,
+                                isReorderable: isReorderable,
+                                bannerSeed: bannerSeed,
+                                onAddManga: addManga,
+                                onDeleteManga: deleteManga,
+                                onMoveMangaUp: moveMangaUp,
+                                onMoveMangaDown: moveMangaDown,
+                                onMoveMangaInGrid: moveMangaInGrid,
+                                onMarkNextAsRead: markNextAsRead,
+                                onToggleSold: toggleSold,
+                                onToggleSpinOff: toggleSpinOff,
+                                onTogglePlanned: togglePlanned,
+                                onToggleFavorite: toggleFavorite
                             )
-                    } else {
-                        LibraryView(
-                            allMangas: mangas,
-                            filteredMangas: filteredMangas(statsByID),
-                            volumeStats: statsByID,
-                            categoryCounts: categoryCounts,
-                            selectedManga: $selectedManga,
-                            category: category,
-                            searchText: $searchText,
-                            draggedManga: $draggedManga,
-                            sortOptionRaw: $sortOptionRaw,
-                            sortAscending: $sortAscending,
-                            hideSpinOffs: $hideSpinOffs,
-                            isReorderable: isReorderable,
-                            bannerSeed: bannerSeed,
-                            onAddManga: addManga,
-                            onDeleteManga: deleteManga,
-                            onMoveMangaUp: moveMangaUp,
-                            onMoveMangaDown: moveMangaDown,
-                            onMoveMangaInGrid: moveMangaInGrid,
-                            onMarkNextAsRead: markNextAsRead,
-                            onToggleSold: toggleSold,
-                            onToggleSpinOff: toggleSpinOff,
-                            onTogglePlanned: togglePlanned,
-                            onToggleFavorite: toggleFavorite
-                        )
-                        .transition(.opacity)
+                            .transition(.opacity)
+                        }
                     }
+                    .animation(
+                        .spring(response: 0.32, dampingFraction: 0.9),
+                        value: selectedManga?.persistentModelID
+                    )
                 }
-                .animation(
-                    .spring(response: 0.32, dampingFraction: 0.9),
-                    value: selectedManga?.persistentModelID
-                )
                 .background {
                     // Invisible: only provides ⌘→ to reopen the last closed series.
                     if selectedManga == nil, lastClosedManga != nil {

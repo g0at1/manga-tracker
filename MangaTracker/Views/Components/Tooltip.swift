@@ -12,6 +12,20 @@ extension View {
         tooltip(key.map { Text($0) })
     }
 
+    /// A tooltip that's only attached while `isAttached`. Each tooltip
+    /// tracks the pointer, and every tracked view is hit-tested again on
+    /// each frame a list scrolls under a still pointer; long lists attach
+    /// theirs once a row has been hovered. Attaching it rebuilds the view
+    /// it's on, so it's for stateless controls.
+    @ViewBuilder
+    func tooltip(_ key: LocalizedStringKey?, attached isAttached: Bool) -> some View {
+        if isAttached {
+            tooltip(key)
+        } else {
+            self
+        }
+    }
+
     /// For text that is already localized (`L(...)`) or not meant to be.
     /// Empty strings show nothing.
     @_disfavoredOverload
